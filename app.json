@@ -25,7 +25,7 @@
       "package": "com.shawarbq.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/app-favicon.png",
       "bundler": "metro"
     },
     "plugins": [
