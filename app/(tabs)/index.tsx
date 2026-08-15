@@ -1,0 +1,361 @@
+// app/(tabs)/index.tsx
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  FlatList,
+  Dimensions,
+  Image,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+
+import { useTheme } from '@/theme/theme';
+import { useCart } from '@/context/CartContext';
+import { BRAND } from '@/constants/brand';
+import { MENU, MenuItem, getItemImage, isWeightPriced } from '@/constants/menu';
+import PriceTag from '@/components/PriceTag';
+
+const { width } = Dimensions.get('window');
+
+// Popular items: first 3 from SpecialItems + first 3 from Shawarma
+const POPULAR_ITEMS: Array<MenuItem & { category: string }> = [
+  ...MENU.SpecialItems.slice(0, 3).map((i) => ({ ...i, category: 'SpecialItems' })),
+  ...MENU.Shawarma.slice(0, 3).map((i) => ({ ...i, category: 'Shawarma' })),
+];
+
+interface PopularCardProps {
+  item: MenuItem & { category: string };
+}
+
+function PopularCard({ item }: PopularCardProps) {
+  const { theme } = useTheme();
+  const { dispatch } = useCart();
+  const c = theme.colors;
+
+  const isWeight = isWeightPriced(item);
+  const imageUrl = getItemImage(item, item.category);
+  const unitPrice = isWeight ? item.priceKg : item.price;
+  const priceLabel = isWeight
+    ? `PKR ${item.priceKg.toLocaleString()}/kg`
+    : `PKR ${item.price.toLocaleString()}`;
+
+  const handleAdd = () => {
+    dispatch({
+      type: 'ADD_ITEM',
+      payload: {
+        id: `${item.category}__${item.name}`,
+        name: item.name,
+        category: item.category,
+        price: unitPrice,
+        priceLabel,
+        image: imageUrl,
+      },
+    });
+  };
+
+  return (
+    <View style={[styles.popularCard, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
+      {/* Cover Image */}
+      <View style={styles.popularImgWrap}>
+        <Image source={{ uri: imageUrl }} style={styles.popularImg} resizeMode="cover" />
+        <View style={[styles.popularBadge, { backgroundColor: c.gold }]}>
+          <Ionicons name="flame" size={14} color="#000" />
+        </View>
+      </View>
+      
+      {/* Content */}
+      <View style={styles.popularContent}>
+        <Text style={[styles.popularName, { color: c.text }]} numberOfLines={1}>
+          {item.name}
+        </Text>
+        <Text style={[styles.popularDesc, { color: c.textMuted }]} numberOfLines={2}>
+          {item.description || 'Tasty BBQ delicacy grilled fresh.'}
+        </Text>
+        <View style={styles.popularBottom}>
+          {isWeight ? (
+            <PriceTag priceKg={item.priceKg} priceHalfKg={item.priceHalfKg} size="sm" />
+          ) : (
+            <PriceTag price={item.price} size="sm" />
+          )}
+          <Pressable
+            onPress={handleAdd}
+            style={({ pressed }) => [
+              styles.popularAddBtn,
+              { backgroundColor: pressed ? c.goldDim : c.gold },
+            ]}
+          >
+            <Ionicons name="add" size={18} color={c.chipActiveText} />
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+export default function HomeScreen() {
+  const { theme } = useTheme();
+  const router = useRouter();
+  const c = theme.colors;
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: c.bg }]}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* ── Hero Section ── */}
+      <View style={styles.hero}>
+        {/* Decorative gradient background */}
+        <View style={[styles.heroBg, { backgroundColor: c.pureBlack }]}>
+          {/* Subtle gold glow */}
+          <View
+            style={[
+              styles.glow,
+              { backgroundColor: c.gold + '18' },
+            ]}
+          />
+        </View>
+
+        {/* High Definition Circular Logo */}
+        <Image
+          source={require('@/assets/images/logo.png')}
+          style={styles.heroLogo}
+          resizeMode="contain"
+        />
+
+        {/* Divider */}
+        <View style={[styles.divider, { backgroundColor: c.gold }]} />
+
+        {/* Order Now CTA */}
+        <Pressable
+          onPress={() => router.push('/(tabs)/menu')}
+          style={({ pressed }) => [
+            styles.orderBtn,
+            {
+              backgroundColor: pressed ? c.redDark : c.red,
+            },
+          ]}
+        >
+          <Text style={[styles.orderBtnText, { color: c.white }]}>
+            ORDER NOW
+          </Text>
+          <Ionicons name="arrow-forward" size={18} color={c.white} style={{ marginLeft: 6 }} />
+        </Pressable>
+
+        {/* Address */}
+        <View style={styles.addressRow}>
+          <Ionicons name="location-outline" size={14} color={c.gray} />
+          <Text style={[styles.addressText, { color: c.gray }]}>
+            {BRAND.address}
+          </Text>
+        </View>
+      </View>
+
+      {/* ── Popular Section ── */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: c.text }]}>
+            POPULAR
+          </Text>
+          <View style={[styles.sectionLine, { backgroundColor: c.gold }]} />
+        </View>
+
+        <FlatList
+          data={POPULAR_ITEMS}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => item.name}
+          renderItem={({ item }) => <PopularCard item={item} />}
+          contentContainerStyle={styles.popularList}
+          scrollEnabled
+        />
+      </View>
+
+      {/* ── Phone CTA ── */}
+      <View style={[styles.callCard, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
+        <Ionicons name="call" size={20} color={c.gold} />
+        <Text style={[styles.callText, { color: c.text }]}>
+          {BRAND.phone}
+        </Text>
+        <Text style={[styles.callSub, { color: c.textMuted }]}>
+          Call us to order
+        </Text>
+      </View>
+
+      <View style={{ height: 24 }} />
+    </ScrollView>
+  );
+}
+
+const CARD_WIDTH = Math.min(180, (width - 48) * 0.55);
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  content: { flexGrow: 1 },
+
+  // Hero
+  hero: {
+    alignItems: 'center',
+    paddingTop: 80,
+    paddingBottom: 48,
+    paddingHorizontal: 24,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  heroBg: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  glow: {
+    position: 'absolute',
+    top: 40,
+    left: '50%',
+    marginLeft: -120,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+  },
+  heroLogo: {
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    marginBottom: 8,
+  },
+  divider: {
+    width: 48,
+    height: 2,
+    borderRadius: 1,
+    marginVertical: 24,
+  },
+  orderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 36,
+    paddingVertical: 16,
+    borderRadius: 50,
+    marginBottom: 20,
+  },
+  orderBtnText: {
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 2,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+  },
+  addressText: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    textAlign: 'center',
+    flex: 1,
+    lineHeight: 18,
+  },
+
+  // Section
+  section: {
+    paddingHorizontal: 20,
+    marginTop: 24,
+    marginBottom: 24,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    gap: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontFamily: 'BebasNeue_400Regular',
+    letterSpacing: 3,
+  },
+  sectionLine: {
+    flex: 1,
+    height: 1,
+    borderRadius: 1,
+  },
+
+  // Popular cards
+  popularList: {
+    paddingRight: 20,
+  },
+  popularCard: {
+    width: 210,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginRight: 14,
+    overflow: 'hidden',
+  },
+  popularImgWrap: {
+    width: '100%',
+    height: 110,
+    position: 'relative',
+    backgroundColor: '#1E1E1E',
+  },
+  popularImg: {
+    width: '100%',
+    height: '100%',
+  },
+  popularBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  popularContent: {
+    padding: 12,
+    gap: 4,
+  },
+  popularName: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    letterSpacing: 0.1,
+  },
+  popularDesc: {
+    fontSize: 11,
+    fontFamily: 'Inter_400Regular',
+    lineHeight: 15,
+  },
+  popularBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  popularAddBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Call card
+  callCard: {
+    marginHorizontal: 20,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  callText: {
+    fontSize: 16,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  callSub: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    marginLeft: 'auto',
+  },
+});
