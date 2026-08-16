@@ -6,9 +6,10 @@ import {
   StyleSheet,
   FlatList,
   ScrollView,
-  SafeAreaView,
   Image,
+  useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
 import { MENU, CATEGORIES, MenuCategory, formatCategoryName } from '@/constants/menu';
 import CategoryChip from '@/components/CategoryChip';
@@ -17,9 +18,11 @@ import MenuItemCard from '@/components/MenuItemCard';
 export default function MenuScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
+  const { width } = useWindowDimensions();
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('Shawarma');
 
   const items = MENU[selectedCategory];
+  const numColumns = width > 600 ? 2 : 1;
 
   const categoryDisplay = formatCategoryName(selectedCategory);
 
@@ -66,10 +69,15 @@ export default function MenuScreen() {
 
       {/* Items list */}
       <FlatList
+        key={numColumns} // Force re-render when columns change
         data={items}
         keyExtractor={(item) => item.name}
+        numColumns={numColumns}
+        columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
         renderItem={({ item }) => (
-          <MenuItemCard item={item} category={selectedCategory} />
+          <View style={numColumns > 1 ? { flex: 1, marginHorizontal: 8 } : undefined}>
+            <MenuItemCard item={item} category={selectedCategory} />
+          </View>
         )}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
@@ -131,5 +139,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 24,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
   },
 });

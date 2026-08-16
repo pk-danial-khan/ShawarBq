@@ -9,6 +9,7 @@ import {
   FlatList,
   Dimensions,
   Image,
+  Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -87,6 +88,8 @@ function PopularCard({ item }: PopularCardProps) {
               styles.popularAddBtn,
               { backgroundColor: pressed ? c.goldDim : c.gold },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel={`Add ${item.name} to cart`}
           >
             <Ionicons name="add" size={18} color={c.chipActiveText} />
           </Pressable>
@@ -139,11 +142,31 @@ export default function HomeScreen() {
               backgroundColor: pressed ? c.redDark : c.red,
             },
           ]}
+          accessibilityRole="button"
+          accessibilityLabel="Go to Menu to order now"
         >
           <Text style={[styles.orderBtnText, { color: c.white }]}>
             ORDER NOW
           </Text>
           <Ionicons name="arrow-forward" size={18} color={c.white} style={{ marginLeft: 6 }} />
+        </Pressable>
+
+        {/* Track Order CTA */}
+        <Pressable
+          onPress={() => router.push('/track' as any)}
+          style={({ pressed }) => [
+            styles.trackBtn,
+            {
+              backgroundColor: pressed ? c.cardBg : 'transparent',
+              borderColor: c.gold,
+            },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="Track an existing order"
+        >
+          <Text style={[styles.trackBtnText, { color: c.gold }]}>
+            TRACK ORDER
+          </Text>
         </Pressable>
 
         {/* Address */}
@@ -175,15 +198,33 @@ export default function HomeScreen() {
         />
       </View>
 
-      {/* ── Phone CTA ── */}
-      <View style={[styles.callCard, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
-        <Ionicons name="call" size={20} color={c.gold} />
-        <Text style={[styles.callText, { color: c.text }]}>
-          {BRAND.phone}
-        </Text>
-        <Text style={[styles.callSub, { color: c.textMuted }]}>
-          Call us to order
-        </Text>
+      {/* ── Contact CTAs ── */}
+      <View style={styles.contactRow}>
+        <Pressable 
+          onPress={() => Linking.openURL(`tel:${BRAND.phone.replace(/[^0-9+]/g, '')}`)}
+          style={[styles.callCard, { backgroundColor: c.cardBg, borderColor: c.cardBorder, flex: 1 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Call us"
+        >
+          <Ionicons name="call" size={20} color={c.gold} />
+          <View>
+            <Text style={[styles.callText, { color: c.text }]}>{BRAND.phone}</Text>
+            <Text style={[styles.callSub, { color: c.textMuted }]}>Call us</Text>
+          </View>
+        </Pressable>
+
+        <Pressable 
+          onPress={() => Linking.openURL(`https://wa.me/${BRAND.phone.replace(/[^0-9+]/g, '')}`)}
+          style={[styles.callCard, { backgroundColor: '#25D366' + '22', borderColor: '#25D366', flex: 1 }]}
+          accessibilityRole="button"
+          accessibilityLabel="WhatsApp us"
+        >
+          <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
+          <View>
+            <Text style={[styles.callText, { color: c.text }]}>WhatsApp</Text>
+            <Text style={[styles.callSub, { color: c.textMuted }]}>Message us</Text>
+          </View>
+        </Pressable>
       </View>
 
       <View style={{ height: 24 }} />
@@ -236,12 +277,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 36,
     paddingVertical: 16,
     borderRadius: 50,
-    marginBottom: 20,
+    marginBottom: 12,
   },
   orderBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
     letterSpacing: 2,
+  },
+  trackBtn: {
+    paddingHorizontal: 36,
+    paddingVertical: 14,
+    borderRadius: 50,
+    borderWidth: 1,
+    marginBottom: 20,
+  },
+  trackBtnText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    letterSpacing: 1,
   },
   addressRow: {
     flexDirection: 'row',
@@ -340,22 +393,25 @@ const styles = StyleSheet.create({
   },
 
   // Call card
-  callCard: {
+  contactRow: {
+    flexDirection: 'row',
     marginHorizontal: 20,
+    gap: 12,
+  },
+  callCard: {
     borderRadius: 14,
     borderWidth: 1,
-    padding: 18,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   callText: {
-    fontSize: 16,
+    fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
   },
   callSub: {
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
-    marginLeft: 'auto',
   },
 });

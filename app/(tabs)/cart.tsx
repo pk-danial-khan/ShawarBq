@@ -7,12 +7,14 @@ import {
   FlatList,
   Pressable,
   Alert,
-  SafeAreaView,
   Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/theme/theme';
 import { useCart, CartItem } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import { CATEGORY_IMAGES, MenuCategory } from '@/constants/menu';
 
 interface CartRowProps {
@@ -52,6 +54,8 @@ function CartRow({ item }: CartRowProps) {
             { backgroundColor: pressed ? c.cardBorder : 'transparent' },
           ]}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Decrease quantity for ${item.name}`}
         >
           <Ionicons name="remove" size={16} color={c.gold} />
         </Pressable>
@@ -67,6 +71,8 @@ function CartRow({ item }: CartRowProps) {
             { backgroundColor: pressed ? c.cardBorder : 'transparent' },
           ]}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Increase quantity for ${item.name}`}
         >
           <Ionicons name="add" size={16} color={c.gold} />
         </Pressable>
@@ -84,6 +90,8 @@ function CartRow({ item }: CartRowProps) {
         onPress={() => dispatch({ type: 'REMOVE_ITEM', payload: { id: item.id } })}
         style={({ pressed }) => [styles.removeBtn, { opacity: pressed ? 0.6 : 1 }]}
         hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${item.name} from cart`}
       >
         <Ionicons name="trash-outline" size={18} color={c.red} />
       </Pressable>
@@ -95,13 +103,11 @@ export default function CartScreen() {
   const { theme } = useTheme();
   const { state, dispatch, subtotal, totalItems } = useCart();
   const c = theme.colors;
+  const router = useRouter();
+  const { user } = useAuth();
 
   const handleCheckout = () => {
-    Alert.alert(
-      'Coming Soon',
-      'Checkout will be available in the next update (Stage 3). Your cart is saved!',
-      [{ text: 'OK' }]
-    );
+    router.push('/checkout' as any);
   };
 
   const handleClear = () => {
@@ -129,6 +135,14 @@ export default function CartScreen() {
           <Text style={[styles.emptySub, { color: c.textMuted }]}>
             Add items from the menu to get started
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Browse Menu"
+            style={({ pressed }) => [styles.browseBtn, { backgroundColor: pressed ? c.goldDim : c.gold }]}
+            onPress={() => router.push('/(tabs)/menu' as any)}
+          >
+            <Text style={[styles.browseBtnText, { color: c.chipActiveText }]}>BROWSE MENU</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -139,7 +153,12 @@ export default function CartScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
         <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
-        <Pressable onPress={handleClear} style={styles.clearBtn}>
+        <Pressable 
+          onPress={handleClear} 
+          style={styles.clearBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Clear all items from cart"
+        >
           <Text style={[styles.clearText, { color: c.textMuted }]}>Clear All</Text>
         </Pressable>
       </View>
@@ -179,6 +198,8 @@ export default function CartScreen() {
             styles.checkoutBtn,
             { backgroundColor: pressed ? c.redDark : c.red },
           ]}
+          accessibilityRole="button"
+          accessibilityLabel="Proceed to checkout"
         >
           <Text style={[styles.checkoutText, { color: c.white }]}>
             CHECKOUT
@@ -305,6 +326,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
+    marginBottom: 20,
+  },
+  browseBtn: {
+    paddingHorizontal: 32,
+    paddingVertical: 14,
+    borderRadius: 50,
+  },
+  browseBtnText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    letterSpacing: 2,
   },
 
   // Footer

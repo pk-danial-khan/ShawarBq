@@ -6,14 +6,14 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Image,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -38,6 +38,7 @@ export default function LoginScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
   const router = useRouter();
+  const { returnUrl } = useLocalSearchParams<{ returnUrl?: string }>();
   const { signIn } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -59,7 +60,11 @@ export default function LoginScreen() {
     setErrors({});
     try {
       await signIn(email.trim(), password);
-      router.replace('/(tabs)/profile');
+      if (returnUrl) {
+        router.replace(returnUrl as any);
+      } else {
+        router.replace('/(tabs)/profile');
+      }
     } catch (err: any) {
       const code: string = err?.code ?? '';
       let msg = 'Something went wrong. Please try again.';

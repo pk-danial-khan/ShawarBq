@@ -2,7 +2,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { View } from 'react-native';
+import { View, Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -18,6 +18,7 @@ import {
 import { ThemeProvider, useTheme } from '@/theme/theme';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { OrderTypeProvider } from '@/context/OrderTypeContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -54,11 +55,13 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <CartProvider>
-          <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
-            <RootLayoutNav />
-          </View>
-        </CartProvider>
+        <OrderTypeProvider>
+          <CartProvider>
+            <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={onLayoutRootView}>
+              <RootLayoutNav />
+            </View>
+          </CartProvider>
+        </OrderTypeProvider>
       </AuthProvider>
     </ThemeProvider>
   );

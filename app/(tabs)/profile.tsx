@@ -6,12 +6,13 @@ import {
   StyleSheet,
   Pressable,
   Alert,
-  SafeAreaView,
   ScrollView,
   Image,
   TextInput,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -138,7 +139,8 @@ function UserCard() {
       setPhone(phoneEdit.trim());
       setPhoneEditing(false);
     } catch {
-      Alert.alert('Error', 'Could not save phone number. Please try again.');
+      if (Platform.OS === 'web') window.alert('Could not save phone number. Please try again.');
+      else Alert.alert('Error', 'Could not save phone number. Please try again.');
     } finally {
       setPhoneSaving(false);
     }
@@ -153,7 +155,8 @@ function UserCard() {
       setAddresses(updated);
       setNewAddress('');
     } catch {
-      Alert.alert('Error', 'Could not save address. Please try again.');
+      if (Platform.OS === 'web') window.alert('Could not save address. Please try again.');
+      else Alert.alert('Error', 'Could not save address. Please try again.');
     } finally {
       setAddrSaving(false);
     }
@@ -162,34 +165,43 @@ function UserCard() {
   const deleteAddress = useCallback(
     async (index: number) => {
       if (!user) return;
+      
+      const doDelete = async () => {
+        const updated = addresses.filter((_, i) => i !== index);
+        try {
+          await updateDoc(doc(db, 'users', user.uid), { addresses: updated });
+          setAddresses(updated);
+        } catch {
+          if (Platform.OS === 'web') window.alert('Could not delete address.');
+          else Alert.alert('Error', 'Could not delete address.');
+        }
+      };
+
+      if (Platform.OS === 'web') {
+        if (window.confirm('Delete this saved address?')) {
+          doDelete();
+        }
+        return;
+      }
+
       Alert.alert('Remove Address', 'Delete this saved address?', [
         { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            const updated = addresses.filter((_, i) => i !== index);
-            try {
-              await updateDoc(doc(db, 'users', user.uid), { addresses: updated });
-              setAddresses(updated);
-            } catch {
-              Alert.alert('Error', 'Could not delete address.');
-            }
-          },
-        },
+        { text: 'Delete', style: 'destructive', onPress: doDelete },
       ]);
     },
     [user, addresses]
   );
 
   const handleSignOut = () => {
+    if (Platform.OS === 'web') {
+      if (window.confirm('Are you sure you want to sign out?')) {
+        signOut();
+      }
+      return;
+    }
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: () => signOut(),
-      },
+      { text: 'Sign Out', style: 'destructive', onPress: () => signOut() },
     ]);
   };
 

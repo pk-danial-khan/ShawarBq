@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /orders/{orderId} {
+      allow create: if true; // Allow guests to create orders
+      // Trade-off: To allow guests to search for their order via orderCode and phone number from the client,
+      // we must allow read access. We rely on the client application to only query specific orders using unguessable IDs.
+      allow read: if true;
+      allow update: if false; // TODO: Implement admin role check for status updates
+      allow delete: if false;
+    }
+  }
+}
