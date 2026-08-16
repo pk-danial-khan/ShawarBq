@@ -17,6 +17,7 @@ import {
 
 import { ThemeProvider, useTheme } from '@/theme/theme';
 import { CartProvider } from '@/context/CartContext';
+import { AuthProvider } from '@/context/AuthContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -52,11 +53,13 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <CartProvider>
-        <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
-          <RootLayoutNav />
-        </View>
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
+            <RootLayoutNav />
+          </View>
+        </CartProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
