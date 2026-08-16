@@ -16,6 +16,7 @@ import { useTheme } from '@/theme/theme';
 import { useCart, CartItem } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { CATEGORY_IMAGES, MenuCategory } from '@/constants/menu';
+import OrderTypePill from '@/components/OrderTypePill';
 
 interface CartRowProps {
   item: CartItem;
@@ -153,14 +154,17 @@ export default function CartScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
         <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
-        <Pressable 
-          onPress={handleClear} 
-          style={styles.clearBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Clear all items from cart"
-        >
-          <Text style={[styles.clearText, { color: c.textMuted }]}>Clear All</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <OrderTypePill />
+          <Pressable 
+            onPress={handleClear} 
+            style={styles.clearBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Clear all items from cart"
+          >
+            <Text style={[styles.clearText, { color: c.textMuted }]}>Clear</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Item count */}

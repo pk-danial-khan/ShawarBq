@@ -19,6 +19,8 @@ import { useCart } from '@/context/CartContext';
 import { BRAND } from '@/constants/brand';
 import { MENU, MenuItem, getItemImage, isWeightPriced } from '@/constants/menu';
 import PriceTag from '@/components/PriceTag';
+import OrderTypePill from '@/components/OrderTypePill';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
@@ -103,6 +105,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const router = useRouter();
   const c = theme.colors;
+  const insets = useSafeAreaInsets();
 
   return (
     <ScrollView
@@ -112,6 +115,9 @@ export default function HomeScreen() {
     >
       {/* ── Hero Section ── */}
       <View style={styles.hero}>
+        <View style={{ position: 'absolute', top: Math.max(insets.top + 8, 16), right: 16, zIndex: 10 }}>
+          <OrderTypePill />
+        </View>
         {/* Decorative gradient background */}
         <View style={[styles.heroBg, { backgroundColor: c.pureBlack }]}>
           {/* Subtle gold glow */}

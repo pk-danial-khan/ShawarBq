@@ -15,6 +15,8 @@ import { MENU, CATEGORIES, MenuCategory, formatCategoryName } from '@/constants/
 import CategoryChip from '@/components/CategoryChip';
 import MenuItemCard from '@/components/MenuItemCard';
 
+import OrderTypePill from '@/components/OrderTypePill';
+
 export default function MenuScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -31,16 +33,14 @@ export default function MenuScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
         <View style={styles.headerTitleRow}>
-          <Text style={[styles.headerTitle, { color: c.text }]}>MENU</Text>
-          <Image
-            source={require('@/assets/images/logo.png')}
-            style={styles.headerLogo}
-            resizeMode="contain"
-          />
+          <View>
+            <Text style={[styles.headerTitle, { color: c.text }]}>MENU</Text>
+            <Text style={[styles.headerSub, { color: c.gold }]}>
+              {categoryDisplay.toUpperCase()}
+            </Text>
+          </View>
+          <OrderTypePill />
         </View>
-        <Text style={[styles.headerSub, { color: c.gold }]}>
-          {categoryDisplay.toUpperCase()}
-        </Text>
       </View>
 
       {/* Category chips */}
