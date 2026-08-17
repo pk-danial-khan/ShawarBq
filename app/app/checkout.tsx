@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { doc, getDoc, collection, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, collection, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import * as Notifications from 'expo-notifications';
 import { useTheme } from '@/theme/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -41,6 +41,17 @@ export default function CheckoutScreen() {
   const [newAddress, setNewAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
+
+  const [acceptingOrders, setAcceptingOrders] = useState(true);
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'settings', 'store'), (snap) => {
+      if (snap.exists()) {
+        setAcceptingOrders(snap.data().acceptingOrders ?? true);
+      }
+    });
+    return () => unsub();
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -135,10 +146,8 @@ export default function CheckoutScreen() {
         createdAt: serverTimestamp(),
       };
 
-      if (!user) {
-        orderData.guestName = name.trim();
-        orderData.guestPhone = phone.trim();
-      }
+      orderData.guestName = name.trim();
+      orderData.guestPhone = phone.trim();
 
       if (orderType === 'delivery') {
         orderData.address = finalAddress;
@@ -347,12 +356,17 @@ export default function CheckoutScreen() {
 
         {/* Footer */}
         <View style={[styles.footer, { backgroundColor: c.cardBg, borderTopColor: c.cardBorder }]}>
+          {!acceptingOrders && (
+            <Text style={{ textAlign: 'center', color: c.red, fontFamily: 'Inter_600SemiBold', marginBottom: 12 }}>
+              Sorry, we are currently not accepting orders.
+            </Text>
+          )}
           <Pressable
             onPress={handlePlaceOrder}
-            disabled={placingOrder}
+            disabled={placingOrder || !acceptingOrders}
             style={({ pressed }) => [
               styles.placeOrderBtn,
-              { backgroundColor: pressed ? c.redDark : c.red, opacity: placingOrder ? 0.8 : 1 },
+              { backgroundColor: pressed ? c.redDark : c.red, opacity: (placingOrder || !acceptingOrders) ? 0.5 : 1 },
             ]}
             accessibilityRole="button"
             accessibilityLabel="Place Order"

@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+body {
+  background-color: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+}
+.dark body {
+  background-color: var(--color-neutral-900);
+  color: var(--color-neutral-100);
+}

@@ -80,6 +80,7 @@ export default function OrdersScreen() {
     if (status === 'preparing') { color = '#3498db'; label = 'PREPARING'; }
     if (status === 'out_for_delivery') { color = '#f39c12'; label = 'OUT FOR DELIVERY'; }
     if (status === 'delivered') { color = '#2ecc71'; label = 'DELIVERED'; }
+    if (status === 'cancelled') { color = c.red; label = 'CANCELLED'; }
     
     return (
       <View style={[styles.statusBadge, { backgroundColor: color + '22' }]}>

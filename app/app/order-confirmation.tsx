@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/theme';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/firebase/config';
 
 export default function OrderConfirmationScreen() {
   const { theme } = useTheme();
@@ -13,15 +15,44 @@ export default function OrderConfirmationScreen() {
   const { orderCode, isGuest } = useLocalSearchParams<{ orderCode: string, isGuest: string }>();
 
   const [showGuestPrompt, setShowGuestPrompt] = useState(isGuest === 'true');
+  const [orderStatus, setOrderStatus] = useState('pending');
+  const [cancelReason, setCancelReason] = useState('');
+
+  React.useEffect(() => {
+    if (!orderCode) return;
+    const q = query(collection(db, 'orders'), where('orderCode', '==', orderCode));
+    const unsub = onSnapshot(q, (snap) => {
+      if (!snap.empty) {
+        const docData = snap.docs[0].data();
+        setOrderStatus(docData.status);
+        if (docData.cancelReason) setCancelReason(docData.cancelReason);
+      }
+    });
+    return () => unsub();
+  }, [orderCode]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
       <View style={styles.content}>
-        <View style={[styles.iconCircle, { backgroundColor: c.gold + '22' }]}>
-          <Ionicons name="checkmark-circle" size={80} color={c.gold} />
-        </View>
-
-        <Text style={[styles.title, { color: c.text }]}>ORDER PLACED!</Text>
+        {orderStatus === 'cancelled' ? (
+          <>
+            <View style={[styles.iconCircle, { backgroundColor: c.red + '22' }]}>
+              <Ionicons name="close-circle" size={80} color={c.red} />
+            </View>
+            <Text style={[styles.title, { color: c.red }]}>ORDER CANCELLED</Text>
+          </>
+        ) : (
+          <>
+            <View style={[styles.iconCircle, { backgroundColor: c.gold + '22' }]}>
+              <Ionicons name="checkmark-circle" size={80} color={c.gold} />
+            </View>
+            <Text style={[styles.title, { color: c.text }]}>
+              {orderStatus === 'pending' ? 'ORDER PLACED!' : 
+               orderStatus === 'preparing' ? 'PREPARING!' : 
+               orderStatus === 'out_for_delivery' ? 'ON THE WAY!' : 'DELIVERED!'}
+            </Text>
+          </>
+        )}
         
         {!!orderCode && (
           <View style={[styles.codeBadge, { backgroundColor: c.cardBg, borderColor: c.gold }]}>
@@ -30,10 +61,17 @@ export default function OrderConfirmationScreen() {
           </View>
         )}
 
-        <Text style={[styles.subtitle, { color: c.textMuted }]}>
-          Your order has been sent to the kitchen.
-          We'll prepare it fresh and fast!
-        </Text>
+        {orderStatus === 'cancelled' ? (
+           <Text style={[styles.subtitle, { color: c.textMuted }]}>
+             {cancelReason ? `Reason: ${cancelReason}` : 'Your order was cancelled by the store.'}
+           </Text>
+        ) : (
+           <Text style={[styles.subtitle, { color: c.textMuted }]}>
+             {orderStatus === 'pending' ? "Your order has been sent to the kitchen. We'll prepare it fresh and fast!" : 
+              orderStatus === 'preparing' ? "The kitchen is currently preparing your order." :
+              orderStatus === 'out_for_delivery' ? "Your order is out for delivery." : "Your order has been delivered. Enjoy!"}
+           </Text>
+        )}
 
         <Pressable
           onPress={() => router.replace('/(tabs)')}
