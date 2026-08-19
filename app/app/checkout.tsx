@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -41,6 +42,7 @@ export default function CheckoutScreen() {
   const [newAddress, setNewAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
+  const [errors, setErrors] = useState({ name: false, phone: false, address: false });
 
   const [acceptingOrders, setAcceptingOrders] = useState(true);
 
@@ -81,13 +83,25 @@ export default function CheckoutScreen() {
   }, [user]);
 
   const handlePlaceOrder = async () => {
-    if (!name.trim()) {
-      if (Platform.OS === 'web') window.alert('Please provide your name.');
+    if (!acceptingOrders) {
+      if (Platform.OS === 'web') {
+        window.alert('Sorry, we are not accepting orders right now.');
+      } else {
+        Alert.alert('Store Closed', 'Sorry, we are not accepting orders right now.');
+      }
       return;
     }
+
+    const newErrors = { name: false, phone: false, address: false };
+    let hasError = false;
+
+    if (!name.trim()) {
+      newErrors.name = true;
+      hasError = true;
+    }
     if (!phone.trim()) {
-      if (Platform.OS === 'web') window.alert('Please provide a contact phone number.');
-      return;
+      newErrors.phone = true;
+      hasError = true;
     }
 
     let finalAddress = '';
@@ -95,8 +109,8 @@ export default function CheckoutScreen() {
       if (selectedAddressIndex === 'new') {
         finalAddress = newAddress.trim();
         if (!finalAddress) {
-          if (Platform.OS === 'web') window.alert('Please provide a delivery address.');
-          return;
+          newErrors.address = true;
+          hasError = true;
         }
       } else {
         finalAddress = savedAddresses[selectedAddressIndex as number];
@@ -105,6 +119,13 @@ export default function CheckoutScreen() {
           return;
         }
       }
+    }
+
+    setErrors(newErrors);
+
+    if (hasError) {
+      if (Platform.OS === 'web') window.alert('Please fill out all required fields.');
+      return;
     }
 
     setPlacingOrder(true);
@@ -199,24 +220,24 @@ export default function CheckoutScreen() {
           <View style={styles.section}>
             <Text style={[styles.sectionHeader, { color: c.gold }]}>CONTACT DETAILS</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
-              <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, marginBottom: 12 }]}>
-                <Ionicons name="person-outline" size={16} color={c.textMuted} style={{ marginRight: 8 }} />
+              <View style={[styles.inputWrap, { borderColor: errors.name ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 12 }]}>
+                <Ionicons name="person-outline" size={16} color={errors.name ? c.red : c.textMuted} style={{ marginRight: 8 }} />
                 <TextInput
                   style={[styles.input, { color: c.text }]}
-                  placeholder="Full Name"
-                  placeholderTextColor={c.textMuted}
+                  placeholder={errors.name ? "Full Name is required" : "Full Name"}
+                  placeholderTextColor={errors.name ? c.red : c.textMuted}
                   value={name}
-                  onChangeText={setName}
+                  onChangeText={(val) => { setName(val); if(errors.name) setErrors({...errors, name: false}); }}
                 />
               </View>
-              <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg }]}>
-                <Ionicons name="call-outline" size={16} color={c.textMuted} style={{ marginRight: 8 }} />
+              <View style={[styles.inputWrap, { borderColor: errors.phone ? c.red : c.cardBorder, backgroundColor: c.inputBg }]}>
+                <Ionicons name="call-outline" size={16} color={errors.phone ? c.red : c.textMuted} style={{ marginRight: 8 }} />
                 <TextInput
                   style={[styles.input, { color: c.text }]}
-                  placeholder="Phone number"
-                  placeholderTextColor={c.textMuted}
+                  placeholder={errors.phone ? "Phone number is required" : "Phone number"}
+                  placeholderTextColor={errors.phone ? c.red : c.textMuted}
                   value={phone}
-                  onChangeText={setPhone}
+                  onChangeText={(val) => { setPhone(val); if(errors.phone) setErrors({...errors, phone: false}); }}
                   keyboardType="phone-pad"
                 />
               </View>
@@ -286,13 +307,13 @@ export default function CheckoutScreen() {
                   </Pressable>
 
                   {selectedAddressIndex === 'new' && (
-                    <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, marginTop: 12 }]}>
+                    <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginTop: 12 }]}>
                       <TextInput
                         style={[styles.input, { color: c.text }]}
-                        placeholder="e.g. House 123, Street 4, Bahria Town"
-                        placeholderTextColor={c.textMuted}
+                        placeholder={errors.address ? "Delivery Address is required" : "e.g. House 123, Street 4, Bahria Town"}
+                        placeholderTextColor={errors.address ? c.red : c.textMuted}
                         value={newAddress}
-                        onChangeText={setNewAddress}
+                        onChangeText={(val) => { setNewAddress(val); if(errors.address) setErrors({...errors, address: false}); }}
                       />
                     </View>
                   )}
@@ -363,10 +384,10 @@ export default function CheckoutScreen() {
           )}
           <Pressable
             onPress={handlePlaceOrder}
-            disabled={placingOrder || !acceptingOrders}
+            disabled={placingOrder}
             style={({ pressed }) => [
               styles.placeOrderBtn,
-              { backgroundColor: pressed ? c.redDark : c.red, opacity: (placingOrder || !acceptingOrders) ? 0.5 : 1 },
+              { backgroundColor: pressed ? c.redDark : c.red, opacity: placingOrder ? 0.5 : 1 },
             ]}
             accessibilityRole="button"
             accessibilityLabel="Place Order"

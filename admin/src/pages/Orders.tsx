@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { formatDistanceToNow } from 'date-fns';
 import { Search, Bike, MapPin, Trash2, PackageOpen, X, Phone, Moon, Sun, Monitor } from 'lucide-react';
@@ -92,7 +92,7 @@ export default function Orders() {
 
   const toggleAcceptingOrders = async () => {
     try {
-      await updateDoc(doc(db, 'settings', 'store'), { acceptingOrders: !acceptingOrders });
+      await setDoc(doc(db, 'settings', 'store'), { acceptingOrders: !acceptingOrders }, { merge: true });
     } catch (e) {
       console.error('Failed to update acceptingOrders', e);
     }
@@ -190,7 +190,7 @@ export default function Orders() {
               onClick={toggleAcceptingOrders}
               className={clsx("relative inline-flex h-6 w-11 items-center rounded-full transition-colors", acceptingOrders ? 'bg-green-500' : 'bg-neutral-400 dark:bg-neutral-600')}
             >
-              <span className={clsx("inline-block h-4 w-4 transform rounded-full bg-white transition-transform", acceptingOrders ? 'tranneutral-x-6' : 'tranneutral-x-1')} />
+              <span className={clsx("inline-block h-4 w-4 transform rounded-full bg-white transition-transform", acceptingOrders ? 'translate-x-6' : 'translate-x-1')} />
             </button>
           </div>
         </div>
@@ -213,7 +213,7 @@ export default function Orders() {
           ))}
         </div>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 text-neutral-400" size={18} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
           <input 
             type="text" 
             placeholder="Search by phone..." 

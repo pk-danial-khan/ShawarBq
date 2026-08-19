@@ -26,10 +26,25 @@ export default function TrackOrderScreen() {
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState({ orderCode: false, phone: false });
 
   const handleTrack = async () => {
-    if (!orderCode.trim() || !phone.trim()) {
-      setError('Please enter both Order Code and Phone Number.');
+    const newErrors = { orderCode: false, phone: false };
+    let hasError = false;
+
+    if (!orderCode.trim()) {
+      newErrors.orderCode = true;
+      hasError = true;
+    }
+    if (!phone.trim()) {
+      newErrors.phone = true;
+      hasError = true;
+    }
+
+    setErrors(newErrors);
+
+    if (hasError) {
+      setError('Please fill out all required fields.');
       return;
     }
 
@@ -82,27 +97,27 @@ export default function TrackOrderScreen() {
             </Text>
           </View>
 
-          <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, marginBottom: 16 }]}>
-            <Ionicons name="barcode-outline" size={20} color={c.textMuted} style={{ marginRight: 12 }} />
+          <View style={[styles.inputWrap, { borderColor: errors.orderCode ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 16 }]}>
+            <Ionicons name="barcode-outline" size={20} color={errors.orderCode ? c.red : c.textMuted} style={{ marginRight: 12 }} />
             <TextInput
               style={[styles.input, { color: c.text }]}
-              placeholder="Order Code (e.g. A1B2C3)"
-              placeholderTextColor={c.textMuted}
+              placeholder={errors.orderCode ? "Order Code is required" : "Order Code (e.g. A1B2C3)"}
+              placeholderTextColor={errors.orderCode ? c.red : c.textMuted}
               value={orderCode}
-              onChangeText={setOrderCode}
+              onChangeText={(val) => { setOrderCode(val); if(errors.orderCode) setErrors({...errors, orderCode: false}); setError(''); }}
               autoCapitalize="characters"
               maxLength={6}
             />
           </View>
 
-          <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
-            <Ionicons name="call-outline" size={20} color={c.textMuted} style={{ marginRight: 12 }} />
+          <View style={[styles.inputWrap, { borderColor: errors.phone ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
+            <Ionicons name="call-outline" size={20} color={errors.phone ? c.red : c.textMuted} style={{ marginRight: 12 }} />
             <TextInput
               style={[styles.input, { color: c.text }]}
-              placeholder="Phone Number"
-              placeholderTextColor={c.textMuted}
+              placeholder={errors.phone ? "Phone Number is required" : "Phone Number"}
+              placeholderTextColor={errors.phone ? c.red : c.textMuted}
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(val) => { setPhone(val); if(errors.phone) setErrors({...errors, phone: false}); setError(''); }}
               keyboardType="phone-pad"
             />
           </View>
