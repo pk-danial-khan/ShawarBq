@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   image: {
     width: 82,
     height: 82,
+    aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: '#1E1E1E',
   },

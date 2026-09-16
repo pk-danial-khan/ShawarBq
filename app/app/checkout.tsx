@@ -12,6 +12,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,6 +25,14 @@ import { useOrderType } from '@/context/OrderTypeContext';
 import { db } from '@/firebase/config';
 import { BRAND } from '@/constants/brand';
 
+const ZONES = [
+  { label: 'Bahria Homes', fee: 0 },
+  { label: 'Sector E / Violet', fee: 60 },
+  { label: 'Sector D & C', fee: 120 },
+  { label: 'Sector B & A', fee: 180 },
+  { label: 'Outside Bahria Town', fee: 250 },
+];
+
 export default function CheckoutScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -33,13 +42,12 @@ export default function CheckoutScreen() {
   const { orderType } = useOrderType();
 
   const [loadingData, setLoadingData] = useState(true);
-  const [savedAddresses, setSavedAddresses] = useState<string[]>([]);
   
   // Form State
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedAddressIndex, setSelectedAddressIndex] = useState<number | 'new'>('new');
-  const [newAddress, setNewAddress] = useState('');
+  const [selectedZoneIndex, setSelectedZoneIndex] = useState(0);
+  const [detailedAddress, setDetailedAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [errors, setErrors] = useState({ name: false, phone: false, address: false });
@@ -64,10 +72,6 @@ export default function CheckoutScreen() {
           const snap = await getDoc(doc(db, 'users', user.uid));
           if (!cancelled && snap.exists()) {
             const data = snap.data();
-            setSavedAddresses(data.addresses || []);
-            if ((data.addresses || []).length > 0) {
-              setSelectedAddressIndex(0);
-            }
             setPhone(data.phone || '');
           }
         } catch (err) {
@@ -105,20 +109,16 @@ export default function CheckoutScreen() {
     }
 
     let finalAddress = '';
+    let deliveryFee = 0;
+    let zoneName = '';
     if (orderType === 'delivery') {
-      if (selectedAddressIndex === 'new') {
-        finalAddress = newAddress.trim();
-        if (!finalAddress) {
-          newErrors.address = true;
-          hasError = true;
-        }
-      } else {
-        finalAddress = savedAddresses[selectedAddressIndex as number];
-        if (!finalAddress) {
-          if (Platform.OS === 'web') window.alert('Please select a delivery address.');
-          return;
-        }
+      finalAddress = detailedAddress.trim();
+      if (!finalAddress) {
+        newErrors.address = true;
+        hasError = true;
       }
+      zoneName = ZONES[selectedZoneIndex].label;
+      deliveryFee = ZONES[selectedZoneIndex].fee;
     }
 
     setErrors(newErrors);
@@ -159,6 +159,7 @@ export default function CheckoutScreen() {
         orderType: orderType,
         items: state.items.map(i => ({ name: i.name, qty: i.quantity, price: i.price })),
         subtotal: subtotal,
+        deliveryFee: orderType === 'delivery' ? deliveryFee : 0,
         phone: phone.trim(),
         notes: notes.trim(),
         status: 'pending',
@@ -172,6 +173,7 @@ export default function CheckoutScreen() {
 
       if (orderType === 'delivery') {
         orderData.address = finalAddress;
+        orderData.zone = zoneName;
       }
 
       await setDoc(orderRef, orderData);
@@ -263,60 +265,30 @@ export default function CheckoutScreen() {
                 </View>
               ) : (
                 <>
-                  {savedAddresses.length > 0 && savedAddresses.map((addr, idx) => (
-                    <Pressable
-                      key={idx}
-                      style={[
-                        styles.radioRow,
-                        selectedAddressIndex === idx && { backgroundColor: c.inputBg },
-                      ]}
-                      onPress={() => setSelectedAddressIndex(idx)}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selectedAddressIndex === idx }}
-                      accessibilityLabel={`Select address: ${addr}`}
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 10, marginBottom: 4, marginTop: 4 }}>Delivery Zone</Text>
+                  <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, paddingHorizontal: 0, minHeight: 34 }]}>
+                    <Picker
+                      selectedValue={selectedZoneIndex}
+                      onValueChange={(itemValue) => setSelectedZoneIndex(itemValue)}
+                      style={{ flex: 1, color: c.text, marginHorizontal: 4 }}
+                      dropdownIconColor={c.text}
                     >
-                      <Ionicons
-                        name={selectedAddressIndex === idx ? 'radio-button-on' : 'radio-button-off'}
-                        size={20}
-                        color={selectedAddressIndex === idx ? c.gold : c.textMuted}
-                      />
-                      <Text style={[styles.radioText, { color: selectedAddressIndex === idx ? c.text : c.textMuted }]}>
-                        {addr}
-                      </Text>
-                    </Pressable>
-                  ))}
-
-                  <Pressable
-                    style={[
-                      styles.radioRow,
-                      selectedAddressIndex === 'new' && { backgroundColor: c.inputBg },
-                    ]}
-                    onPress={() => setSelectedAddressIndex('new')}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selectedAddressIndex === 'new' }}
-                    accessibilityLabel="Enter new address"
-                  >
-                    <Ionicons
-                      name={selectedAddressIndex === 'new' ? 'radio-button-on' : 'radio-button-off'}
-                      size={20}
-                      color={selectedAddressIndex === 'new' ? c.gold : c.textMuted}
+                      {ZONES.map((zone, idx) => (
+                        <Picker.Item key={idx} label={`${zone.label} (PKR ${zone.fee})`} value={idx} style={{ fontSize: 12 }} />
+                      ))}
+                    </Picker>
+                  </View>
+                  
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 10, marginTop: 10, marginBottom: 4 }}>Detailed Address</Text>
+                  <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg, minHeight: 34 }]}>
+                    <TextInput
+                      style={[styles.input, { color: c.text, fontSize: 12, paddingVertical: 4 }]}
+                      placeholder={errors.address ? "Address is required" : "e.g. House 123, Street 4"}
+                      placeholderTextColor={errors.address ? c.red : c.textMuted}
+                      value={detailedAddress}
+                      onChangeText={(val) => { setDetailedAddress(val); if(errors.address) setErrors({...errors, address: false}); }}
                     />
-                    <Text style={[styles.radioText, { color: selectedAddressIndex === 'new' ? c.text : c.textMuted }]}>
-                      {savedAddresses.length > 0 ? 'New Address' : 'Enter Delivery Address'}
-                    </Text>
-                  </Pressable>
-
-                  {selectedAddressIndex === 'new' && (
-                    <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginTop: 12 }]}>
-                      <TextInput
-                        style={[styles.input, { color: c.text }]}
-                        placeholder={errors.address ? "Delivery Address is required" : "e.g. House 123, Street 4, Bahria Town"}
-                        placeholderTextColor={errors.address ? c.red : c.textMuted}
-                        value={newAddress}
-                        onChangeText={(val) => { setNewAddress(val); if(errors.address) setErrors({...errors, address: false}); }}
-                      />
-                    </View>
-                  )}
+                  </View>
                 </>
               )}
             </View>
@@ -364,10 +336,18 @@ export default function CheckoutScreen() {
                 </View>
               ))}
               <View style={[styles.divider, { backgroundColor: c.cardBorder }]} />
+              {orderType === 'delivery' && (
+                <View style={[styles.summaryTotalRow, { marginBottom: 8 }]}>
+                  <Text style={[styles.summaryTotalLabel, { color: c.text, fontSize: 14, fontFamily: 'Inter_500Medium' }]}>Delivery Fee</Text>
+                  <Text style={[styles.summaryTotalValue, { color: c.text, fontSize: 16, fontFamily: 'Inter_600SemiBold' }]}>
+                    PKR {ZONES[selectedZoneIndex].fee}
+                  </Text>
+                </View>
+              )}
               <View style={styles.summaryTotalRow}>
                 <Text style={[styles.summaryTotalLabel, { color: c.text }]}>Total</Text>
                 <Text style={[styles.summaryTotalValue, { color: c.gold }]}>
-                  PKR {subtotal.toLocaleString()}
+                  PKR {(subtotal + (orderType === 'delivery' ? ZONES[selectedZoneIndex].fee : 0)).toLocaleString()}
                 </Text>
               </View>
             </View>

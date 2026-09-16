@@ -3,6 +3,7 @@
 export type BaseMenuItem = {
   description?: string;
   image?: string;
+  imageUrl?: string;
 };
 
 export type PricedItem = BaseMenuItem & {
@@ -61,7 +62,9 @@ export const CATEGORY_IMAGES: Record<MenuCategory, string> = {
   Extras: 'https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=500&auto=format&fit=crop&q=80',
 };
 
-export function getItemImage(item: MenuItem, category?: string): string {
+export function getItemImage(item: MenuItem | any, category?: string): string {
+  // Prefer imageUrl (from Firestore) over image (from static data)
+  if (item.imageUrl) return item.imageUrl;
   if (item.image) return item.image;
   if (category && category in CATEGORY_IMAGES) {
     return CATEGORY_IMAGES[category as MenuCategory];

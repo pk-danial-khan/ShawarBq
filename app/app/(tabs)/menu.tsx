@@ -1,31 +1,67 @@
 // app/(tabs)/menu.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
   ScrollView,
-  Image,
+  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/firebase/config';
 import { useTheme } from '@/theme/theme';
-import { MENU, CATEGORIES, MenuCategory, formatCategoryName } from '@/constants/menu';
+import { CATEGORIES, MenuCategory, formatCategoryName } from '@/constants/menu';
 import CategoryChip from '@/components/CategoryChip';
 import MenuItemCard from '@/components/MenuItemCard';
-
 import OrderTypePill from '@/components/OrderTypePill';
+
+interface FirestoreMenuItem {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+  price?: number;
+  priceKg?: number;
+  priceHalfKg?: number;
+  available: boolean;
+  isPopular: boolean;
+}
 
 export default function MenuScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
   const { width } = useWindowDimensions();
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('Shawarma');
+  const [items, setItems] = useState<FirestoreMenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const items = MENU[selectedCategory];
+  // Real-time listener — only fetch available items for the selected category
+  useEffect(() => {
+    setLoading(true);
+    const q = query(
+      collection(db, 'menuItems'),
+      where('category', '==', selectedCategory),
+      where('available', '==', true)
+    );
+
+    const unsub = onSnapshot(q, (snap) => {
+      const fetched: FirestoreMenuItem[] = [];
+      snap.forEach(d => fetched.push({ id: d.id, ...d.data() } as FirestoreMenuItem));
+      setItems(fetched);
+      setLoading(false);
+    }, (error) => {
+      console.error('Error fetching menu items:', error);
+      setLoading(false);
+    });
+
+    return () => unsub();
+  }, [selectedCategory]);
+
   const numColumns = width > 600 ? 2 : 1;
-
   const categoryDisplay = formatCategoryName(selectedCategory);
 
   return (
@@ -63,25 +99,31 @@ export default function MenuScreen() {
       {/* Item count */}
       <View style={styles.countRow}>
         <Text style={[styles.countText, { color: c.textMuted }]}>
-          {items.length} item{items.length !== 1 ? 's' : ''}
+          {loading ? '...' : `${items.length} item${items.length !== 1 ? 's' : ''}`}
         </Text>
       </View>
 
       {/* Items list */}
-      <FlatList
-        key={numColumns} // Force re-render when columns change
-        data={items}
-        keyExtractor={(item) => item.name}
-        numColumns={numColumns}
-        columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
-        renderItem={({ item }) => (
-          <View style={numColumns > 1 ? { flex: 1, marginHorizontal: 8 } : undefined}>
-            <MenuItemCard item={item} category={selectedCategory} />
-          </View>
-        )}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-      />
+      {loading ? (
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator color={c.gold} />
+        </View>
+      ) : (
+        <FlatList
+          key={numColumns}
+          data={items}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
+          renderItem={({ item }) => (
+            <View style={numColumns > 1 ? { flex: 1, marginHorizontal: 8 } : undefined}>
+              <MenuItemCard item={item as any} category={selectedCategory} />
+            </View>
+          )}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -143,5 +185,11 @@ const styles = StyleSheet.create({
   columnWrapper: {
     justifyContent: 'space-between',
     paddingHorizontal: 8,
+  },
+  loadingWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
   },
 });

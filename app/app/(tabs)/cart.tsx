@@ -124,7 +124,7 @@ export default function CartScreen() {
 
   if (state.items.length === 0) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
           <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
         </View>
@@ -150,7 +150,7 @@ export default function CartScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]} edges={['top', 'left', 'right']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
         <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
@@ -345,7 +345,9 @@ const styles = StyleSheet.create({
 
   // Footer
   footer: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 16,
     borderTopWidth: 1,
     gap: 16,
   },

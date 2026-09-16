@@ -5,6 +5,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Orders from './pages/Orders';
+import Menu from './pages/Menu';
+import Analytics from './pages/Analytics';
 
 function App() {
   return (
@@ -15,8 +17,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<Orders />} />
-              <Route path="/menu" element={<div className="p-4">Menu Placeholder (Stage 8)</div>} />
-              <Route path="/analytics" element={<div className="p-4">Analytics Placeholder (Stage 8)</div>} />
+              <Route path="/menu" element={<Menu />} />
+              <Route path="/analytics" element={<Analytics />} />
             </Route>
           </Route>
         </Routes>

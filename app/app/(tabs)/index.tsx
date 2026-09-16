@@ -1,5 +1,5 @@
 // app/(tabs)/index.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,28 +10,38 @@ import {
   Dimensions,
   Image,
   Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/firebase/config';
 
 import { useTheme } from '@/theme/theme';
 import { useCart } from '@/context/CartContext';
 import { BRAND } from '@/constants/brand';
-import { MENU, MenuItem, getItemImage, isWeightPriced } from '@/constants/menu';
+import { getItemImage, isWeightPriced } from '@/constants/menu';
 import PriceTag from '@/components/PriceTag';
 import OrderTypePill from '@/components/OrderTypePill';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
-// Popular items: first 3 from SpecialItems + first 3 from Shawarma
-const POPULAR_ITEMS: Array<MenuItem & { category: string }> = [
-  ...MENU.SpecialItems.slice(0, 3).map((i) => ({ ...i, category: 'SpecialItems' })),
-  ...MENU.Shawarma.slice(0, 3).map((i) => ({ ...i, category: 'Shawarma' })),
-];
+interface PopularItem {
+  id: string;
+  name: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+  price?: number;
+  priceKg?: number;
+  priceHalfKg?: number;
+  available: boolean;
+  isPopular: boolean;
+}
 
 interface PopularCardProps {
-  item: MenuItem & { category: string };
+  item: PopularItem;
 }
 
 function PopularCard({ item }: PopularCardProps) {
@@ -39,18 +49,18 @@ function PopularCard({ item }: PopularCardProps) {
   const { dispatch } = useCart();
   const c = theme.colors;
 
-  const isWeight = isWeightPriced(item);
+  const isWeight = item.priceKg !== undefined && item.priceHalfKg !== undefined;
   const imageUrl = getItemImage(item, item.category);
-  const unitPrice = isWeight ? item.priceKg : item.price;
+  const unitPrice = isWeight ? item.priceKg! : item.price!;
   const priceLabel = isWeight
-    ? `PKR ${item.priceKg.toLocaleString()}/kg`
-    : `PKR ${item.price.toLocaleString()}`;
+    ? `PKR ${item.priceKg!.toLocaleString()}/kg`
+    : `PKR ${item.price!.toLocaleString()}`;
 
   const handleAdd = () => {
     dispatch({
       type: 'ADD_ITEM',
       payload: {
-        id: `${item.category}__${item.name}`,
+        id: item.id,
         name: item.name,
         category: item.category,
         price: unitPrice,
@@ -80,9 +90,9 @@ function PopularCard({ item }: PopularCardProps) {
         </Text>
         <View style={styles.popularBottom}>
           {isWeight ? (
-            <PriceTag priceKg={item.priceKg} priceHalfKg={item.priceHalfKg} size="sm" />
+            <PriceTag priceKg={item.priceKg!} priceHalfKg={item.priceHalfKg!} size="sm" />
           ) : (
-            <PriceTag price={item.price} size="sm" />
+            <PriceTag price={item.price!} size="sm" />
           )}
           <Pressable
             onPress={handleAdd}
@@ -106,6 +116,30 @@ export default function HomeScreen() {
   const router = useRouter();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
+
+  const [popularItems, setPopularItems] = useState<PopularItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Real-time listener for popular items from Firestore
+  useEffect(() => {
+    const q = query(
+      collection(db, 'menuItems'),
+      where('isPopular', '==', true),
+      where('available', '==', true)
+    );
+
+    const unsub = onSnapshot(q, (snap) => {
+      const items: PopularItem[] = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() } as PopularItem));
+      setPopularItems(items);
+      setLoading(false);
+    }, (error) => {
+      console.error('Error fetching popular items:', error);
+      setLoading(false);
+    });
+
+    return () => unsub();
+  }, []);
 
   return (
     <ScrollView
@@ -193,15 +227,23 @@ export default function HomeScreen() {
           <View style={[styles.sectionLine, { backgroundColor: c.gold }]} />
         </View>
 
-        <FlatList
-          data={POPULAR_ITEMS}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.name}
-          renderItem={({ item }) => <PopularCard item={item} />}
-          contentContainerStyle={styles.popularList}
-          scrollEnabled
-        />
+        {loading ? (
+          <ActivityIndicator color={c.gold} style={{ paddingVertical: 20 }} />
+        ) : popularItems.length === 0 ? (
+          <Text style={{ color: c.textMuted, textAlign: 'center', paddingVertical: 20, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
+            No popular items right now
+          </Text>
+        ) : (
+          <FlatList
+            data={popularItems}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <PopularCard item={item} />}
+            contentContainerStyle={styles.popularList}
+            scrollEnabled
+          />
+        )}
       </View>
 
       {/* ── Contact CTAs ── */}
@@ -254,7 +296,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   heroBg: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   glow: {
     position: 'absolute',
@@ -352,7 +394,7 @@ const styles = StyleSheet.create({
   },
   popularImgWrap: {
     width: '100%',
-    height: 110,
+    aspectRatio: 1,
     position: 'relative',
     backgroundColor: '#1E1E1E',
   },

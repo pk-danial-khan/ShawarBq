@@ -15,6 +15,8 @@ type Order = {
   phone: string;
   items: any[];
   subtotal: number;
+  deliveryFee?: number;
+  zone?: string;
   address?: string;
   notes?: string;
   createdAt: any;
@@ -263,7 +265,7 @@ export default function Orders() {
                       )}
                     </td>
                     <td className="p-4 font-medium text-neutral-800 dark:text-neutral-200">
-                      PKR {order.subtotal.toLocaleString()} <span className="text-xs text-neutral-400 dark:text-neutral-500 font-normal">({order.items.length} items)</span>
+                      PKR {(order.subtotal + (order.deliveryFee || 0)).toLocaleString()} <span className="text-xs text-neutral-400 dark:text-neutral-500 font-normal">({order.items.length} items)</span>
                     </td>
                     <td className="p-4">
                       <span className={clsx("px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border", statusColors[order.status])}>
@@ -367,7 +369,21 @@ export default function Orders() {
                       <div>
                         <div className="font-medium text-neutral-800 dark:text-neutral-200">{selectedOrder.orderType === 'delivery' ? 'Delivery Order' : 'Pickup Order'}</div>
                         <div className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                          {selectedOrder.orderType === 'delivery' ? selectedOrder.address : 'Store Location Pickup'}
+                          {selectedOrder.orderType === 'delivery' ? (
+                            <>
+                              {selectedOrder.address}{selectedOrder.zone && `, ${selectedOrder.zone}`}
+                              <div className="mt-2">
+                                <a 
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((selectedOrder.address || '') + (selectedOrder.zone ? ' ' + selectedOrder.zone : ''))}`} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 text-xs font-semibold rounded-md border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+                                >
+                                  <MapPin size={14} /> View on Map
+                                </a>
+                              </div>
+                            </>
+                          ) : 'Store Location Pickup'}
                         </div>
                       </div>
                     </div>
@@ -406,9 +422,15 @@ export default function Orders() {
                       <span className="text-neutral-500 dark:text-neutral-400">Subtotal</span>
                       <span className="font-medium dark:text-neutral-200">PKR {selectedOrder.subtotal.toLocaleString()}</span>
                     </div>
+                    {selectedOrder.orderType === 'delivery' && (
+                      <div className="flex justify-between items-center text-sm mb-1">
+                        <span className="text-neutral-500 dark:text-neutral-400">Delivery Fee</span>
+                        <span className="font-medium dark:text-neutral-200">PKR {(selectedOrder.deliveryFee || 0).toLocaleString()}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between items-center text-lg font-bold text-neutral-800 dark:text-white mt-2 pt-2 border-t border-neutral-200 dark:border-neutral-700">
                       <span>Total</span>
-                      <span>PKR {selectedOrder.subtotal.toLocaleString()}</span>
+                      <span>PKR {(selectedOrder.subtotal + (selectedOrder.deliveryFee || 0)).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -416,19 +438,30 @@ export default function Orders() {
             </div>
 
             <div className="p-4 border-t border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/50 flex flex-wrap items-center justify-between gap-4 transition-colors">
-              <div className="flex items-center gap-2">
-                {selectedOrder.status !== 'cancelled' && selectedOrder.status !== 'delivered' && nextStatusMap[selectedOrder.status] && (
-                  <button 
-                    onClick={() => handleUpdateStatus(selectedOrder.id, nextStatusMap[selectedOrder.status])}
-                    className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition-colors shadow-sm"
-                  >
-                    Mark as {statusLabels[nextStatusMap[selectedOrder.status] as keyof typeof statusLabels]}
-                  </button>
-                )}
-                {selectedOrder.status !== 'cancelled' && selectedOrder.status !== 'delivered' && (
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-neutral-500 dark:text-neutral-400">Status:</span>
+                <select
+                  value={selectedOrder.status}
+                  onChange={(e) => {
+                    if (e.target.value === 'cancelled') {
+                      setCancelModalOrder(selectedOrder);
+                    } else {
+                      handleUpdateStatus(selectedOrder.id, e.target.value);
+                    }
+                  }}
+                  className="px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 text-neutral-800 dark:text-neutral-200"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="preparing">Preparing</option>
+                  <option value="out_for_delivery">Out for Delivery</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                
+                {selectedOrder.status !== 'cancelled' && (
                   <button 
                     onClick={() => setCancelModalOrder(selectedOrder)}
-                    className="px-4 py-2.5 text-red-600 dark:text-red-400 font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                    className="px-3 py-2 text-red-600 dark:text-red-400 font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors text-sm"
                   >
                     Cancel Order
                   </button>
@@ -436,7 +469,7 @@ export default function Orders() {
               </div>
               <button 
                 onClick={() => handleDeleteOrder(selectedOrder.id)}
-                className="px-4 py-2.5 text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 font-medium rounded-lg transition-colors flex items-center gap-2"
+                className="px-4 py-2.5 text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 font-medium rounded-lg transition-colors flex items-center gap-2 text-sm"
               >
                 <Trash2 size={16} /> Delete
               </button>
