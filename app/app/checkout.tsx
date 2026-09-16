@@ -11,6 +11,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Modal,
+  TouchableOpacity,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,6 +49,7 @@ export default function CheckoutScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [selectedZoneIndex, setSelectedZoneIndex] = useState(0);
+  const [showZoneModal, setShowZoneModal] = useState(false);
   const [detailedAddress, setDetailedAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -265,24 +268,53 @@ export default function CheckoutScreen() {
                 </View>
               ) : (
                 <>
-                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 10, marginBottom: 4, marginTop: 4 }}>Delivery Zone</Text>
-                  <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, paddingHorizontal: 0, minHeight: 34 }]}>
-                    <Picker
-                      selectedValue={selectedZoneIndex}
-                      onValueChange={(itemValue) => setSelectedZoneIndex(itemValue)}
-                      style={{ flex: 1, color: c.text, marginHorizontal: 4 }}
-                      dropdownIconColor={c.text}
-                    >
-                      {ZONES.map((zone, idx) => (
-                        <Picker.Item key={idx} label={`${zone.label} (PKR ${zone.fee})`} value={idx} style={{ fontSize: 12 }} />
-                      ))}
-                    </Picker>
-                  </View>
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 11, marginBottom: 6, marginTop: 4 }}>Delivery Zone</Text>
                   
-                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 10, marginTop: 10, marginBottom: 4 }}>Detailed Address</Text>
-                  <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg, minHeight: 34 }]}>
+                  <Pressable 
+                    onPress={() => setShowZoneModal(true)}
+                    style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, justifyContent: 'center' }]}
+                  >
+                    <Text style={{ color: c.text, fontSize: 14 }}>
+                      {ZONES[selectedZoneIndex].label} (PKR {ZONES[selectedZoneIndex].fee})
+                    </Text>
+                    <Ionicons name="chevron-down" size={16} color={c.textMuted} style={{ position: 'absolute', right: 12 }} />
+                  </Pressable>
+
+                  {/* Custom Zone Modal */}
+                  <Modal visible={showZoneModal} transparent animationType="fade">
+                    <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }} onPress={() => setShowZoneModal(false)}>
+                      <Pressable style={{ backgroundColor: c.cardBg, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: c.cardBorder }}>
+                        <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: c.cardBorder }}>
+                          <Text style={{ color: c.text, fontSize: 16, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>Select Delivery Zone</Text>
+                        </View>
+                        {ZONES.map((zone, idx) => (
+                          <TouchableOpacity
+                            key={idx}
+                            style={[
+                              { flexDirection: 'row', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: c.cardBorder },
+                              idx === selectedZoneIndex && { backgroundColor: c.gold + '20' }
+                            ]}
+                            onPress={() => {
+                              setSelectedZoneIndex(idx);
+                              setShowZoneModal(false);
+                            }}
+                          >
+                            <Text style={[{ color: c.text, fontSize: 15 }, idx === selectedZoneIndex && { fontFamily: 'Inter_600SemiBold' }]}>
+                              {zone.label}
+                            </Text>
+                            <Text style={{ color: c.gold, fontSize: 15, fontFamily: 'Inter_600SemiBold' }}>
+                              PKR {zone.fee}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </Pressable>
+                    </Pressable>
+                  </Modal>
+                  
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 11, marginTop: 16, marginBottom: 6 }}>Detailed Address</Text>
+                  <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg }]}>
                     <TextInput
-                      style={[styles.input, { color: c.text, fontSize: 12, paddingVertical: 4 }]}
+                      style={[styles.input, { color: c.text }]}
                       placeholder={errors.address ? "Address is required" : "e.g. House 123, Street 4"}
                       placeholderTextColor={errors.address ? c.red : c.textMuted}
                       value={detailedAddress}

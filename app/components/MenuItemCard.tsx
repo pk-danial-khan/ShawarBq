@@ -1,6 +1,6 @@
 // components/MenuItemCard.tsx
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/theme';
 import { useCart } from '@/context/CartContext';
@@ -28,17 +28,60 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
   const itemId = `${category}__${item.name}`;
 
   const handleAdd = () => {
-    dispatch({
-      type: 'ADD_ITEM',
-      payload: {
-        id: itemId,
-        name: item.name,
-        category,
-        price: unitPrice,
-        priceLabel,
-        image: imageUrl,
-      },
-    });
+    if (isWeight) {
+      Alert.alert(
+        'Select Weight',
+        `Choose weight for ${item.name}`,
+        [
+          {
+            text: `1 KG (PKR ${item.priceKg?.toLocaleString()})`,
+            onPress: () => {
+              dispatch({
+                type: 'ADD_ITEM',
+                payload: {
+                  id: `${itemId}__1KG`,
+                  name: `${item.name} (1KG)`,
+                  category,
+                  price: item.priceKg!,
+                  priceLabel: `PKR ${item.priceKg?.toLocaleString()}/kg`,
+                  image: imageUrl,
+                },
+              });
+            },
+          },
+          {
+            text: `1/2 KG (PKR ${item.priceHalfKg?.toLocaleString()})`,
+            onPress: () => {
+              dispatch({
+                type: 'ADD_ITEM',
+                payload: {
+                  id: `${itemId}__HALF_KG`,
+                  name: `${item.name} (1/2KG)`,
+                  category,
+                  price: item.priceHalfKg!,
+                  priceLabel: `PKR ${item.priceHalfKg?.toLocaleString()}`,
+                  image: imageUrl,
+                },
+              });
+            },
+          },
+          { text: 'Cancel', style: 'cancel' },
+        ],
+        { cancelable: true }
+      );
+    } else {
+      dispatch({
+        type: 'ADD_ITEM',
+        payload: {
+          id: itemId,
+          name: item.name,
+          category,
+          price: unitPrice,
+          priceLabel,
+          image: imageUrl,
+        },
+      });
+    }
   };
 
   return (

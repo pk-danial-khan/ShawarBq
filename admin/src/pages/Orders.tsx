@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, setDoc, arrayUnion } from 'firebase/firestore';
+import { getMessaging, getToken } from 'firebase/messaging';
 import { db } from '../firebase/config';
 import { formatDistanceToNow } from 'date-fns';
-import { Search, Bike, MapPin, Trash2, PackageOpen, X, Phone, Moon, Sun, Monitor } from 'lucide-react';
+import { Search, Bike, MapPin, Trash2, PackageOpen, X, Phone, Moon, Sun, Monitor, Printer, Bell } from 'lucide-react';
 import clsx from 'clsx';
 
 type Order = {
@@ -48,7 +49,7 @@ export default function Orders() {
   const [filter, setFilter] = useState('All');
   const [searchPhone, setSearchPhone] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  
+
   const [acceptingOrders, setAcceptingOrders] = useState(true);
   const [theme, setTheme] = useState<Theme>(
     (localStorage.getItem('theme') as Theme) || 'system'
@@ -91,6 +92,28 @@ export default function Orders() {
     }
     localStorage.setItem('theme', theme);
   }, [theme]);
+
+  const enableFCM = async () => {
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        const messaging = getMessaging();
+        const token = await getToken(messaging, { vapidKey: 'BIbmM1aIFvIMfA8kvwWrWctUC0yfm1wLScikvI8StBDYV-MnNVHhYxsGbArRPb0UVbLu1nOLHtYTv-RWx2UpESk' });
+        await setDoc(doc(db, 'settings', 'adminTokens'), { tokens: arrayUnion(token) }, { merge: true });
+        alert('Order Alerts Enabled! You will now receive push notifications for new orders.');
+      } else {
+        alert('Permission for notifications was denied.');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Failed to enable notifications. Ensure your VAPID Key is configured.');
+    }
+  };
+
+  const handlePrint = (type: 'customer' | 'kitchen') => {
+    document.body.setAttribute('data-print-type', type);
+    window.print();
+  };
 
   const toggleAcceptingOrders = async () => {
     try {
@@ -171,8 +194,15 @@ export default function Orders() {
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">Orders</h1>
           <p className="text-neutral-500 dark:text-neutral-400 text-sm">Manage incoming orders in real-time</p>
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={enableFCM}
+            className="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+          >
+            <Bell size={16} /> Enable Order Alerts
+          </button>
+
           {/* Theme Toggle */}
           <div className="flex items-center gap-1 bg-white dark:bg-neutral-800 p-1 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-sm transition-colors">
             <button onClick={() => setTheme('light')} className={clsx("p-1.5 rounded-md transition-colors", theme === 'light' ? 'bg-neutral-100 dark:bg-neutral-700 text-amber-500' : 'text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300')}>
@@ -188,7 +218,7 @@ export default function Orders() {
 
           <div className="flex items-center gap-3 bg-white dark:bg-neutral-800 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-sm transition-colors">
             <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Accepting Orders</span>
-            <button 
+            <button
               onClick={toggleAcceptingOrders}
               className={clsx("relative inline-flex h-6 w-11 items-center rounded-full transition-colors", acceptingOrders ? 'bg-green-500' : 'bg-neutral-400 dark:bg-neutral-600')}
             >
@@ -205,10 +235,10 @@ export default function Orders() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={clsx("px-4 py-2 rounded-full text-sm font-medium transition-colors border", 
-                filter === f 
-                ? "bg-amber-500 text-white border-amber-500" 
-                : "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700")}
+              className={clsx("px-4 py-2 rounded-full text-sm font-medium transition-colors border",
+                filter === f
+                  ? "bg-amber-500 text-white border-amber-500"
+                  : "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700")}
             >
               {f}
             </button>
@@ -216,9 +246,9 @@ export default function Orders() {
         </div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-          <input 
-            type="text" 
-            placeholder="Search by phone..." 
+          <input
+            type="text"
+            placeholder="Search by phone..."
             value={searchPhone}
             onChange={(e) => setSearchPhone(e.target.value)}
             className="pl-10 pr-4 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 outline-none w-full md:w-64 transition-colors"
@@ -247,8 +277,8 @@ export default function Orders() {
                 </tr>
               ) : (
                 filteredOrders.map(order => (
-                  <tr 
-                    key={order.id} 
+                  <tr
+                    key={order.id}
                     onClick={() => setSelectedOrder(order)}
                     className="hover:bg-neutral-50 dark:hover:bg-neutral-700/50 cursor-pointer transition-colors"
                   >
@@ -259,9 +289,9 @@ export default function Orders() {
                     </td>
                     <td className="p-4">
                       {order.orderType === 'delivery' ? (
-                        <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400"><Bike size={16}/> Delivery</div>
+                        <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400"><Bike size={16} /> Delivery</div>
                       ) : (
-                        <div className="flex items-center gap-1 text-orange-600 dark:text-amber-500"><MapPin size={16}/> Pickup</div>
+                        <div className="flex items-center gap-1 text-orange-600 dark:text-amber-500"><MapPin size={16} /> Pickup</div>
                       )}
                     </td>
                     <td className="p-4 font-medium text-neutral-800 dark:text-neutral-200">
@@ -298,21 +328,21 @@ export default function Orders() {
               <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
                 Are you sure you want to cancel this order? You can optionally provide a reason for the customer.
               </p>
-              <textarea 
+              <textarea
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Reason for cancellation (optional)..."
                 className="w-full bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-300 dark:border-neutral-600 rounded-lg p-3 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:ring-2 focus:ring-amber-500 outline-none resize-none h-24 mb-6 transition-colors"
               />
               <div className="flex justify-end gap-3">
-                <button 
+                <button
                   disabled={isCancelling}
                   onClick={() => setCancelModalOrder(null)}
                   className="px-4 py-2 font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors disabled:opacity-50"
                 >
                   Keep Order
                 </button>
-                <button 
+                <button
                   disabled={isCancelling}
                   onClick={submitCancelOrder}
                   className="px-4 py-2 font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
@@ -327,16 +357,25 @@ export default function Orders() {
 
       {/* Main Order Detail Modal */}
       {selectedOrder && !cancelModalOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:hidden">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onClick={() => setSelectedOrder(null)} />
           <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col z-10 animate-in fade-in zoom-in-95 duration-200 border border-neutral-200 dark:border-neutral-700 transition-colors">
-            
+
             <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-700 flex items-center justify-between bg-neutral-50 dark:bg-neutral-900/50 transition-colors">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <h2 className="text-xl font-bold text-neutral-800 dark:text-white">Order #{selectedOrder.orderCode}</h2>
-                <span className={clsx("px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border", statusColors[selectedOrder.status])}>
-                  {statusLabels[selectedOrder.status]}
-                </span>
+                <button
+                  onClick={() => handlePrint('customer')}
+                  className="ml-2 flex items-center gap-1.5 px-3 py-1.5 bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-neutral-700 dark:text-neutral-200 rounded-md text-xs font-semibold transition-colors"
+                >
+                  <Printer size={14} /> Print Receipt (Customer)
+                </button>
+                <button
+                  onClick={() => handlePrint('kitchen')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-xs font-semibold transition-colors"
+                >
+                  <Printer size={14} /> Print Slip (Kitchen)
+                </button>
               </div>
               <button onClick={() => setSelectedOrder(null)} className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 rounded-full">
                 <X size={20} />
@@ -355,7 +394,7 @@ export default function Orders() {
                       </div>
                       <div>
                         <div className="font-medium text-neutral-800 dark:text-neutral-200">{selectedOrder.guestName || 'User'}</div>
-                        <div className="text-sm text-neutral-500 dark:text-neutral-400 flex items-center gap-1"><Phone size={14}/> {selectedOrder.phone}</div>
+                        <div className="text-sm text-neutral-500 dark:text-neutral-400 flex items-center gap-1"><Phone size={14} /> {selectedOrder.phone}</div>
                       </div>
                     </div>
                   </div>
@@ -373,9 +412,9 @@ export default function Orders() {
                             <>
                               {selectedOrder.address}{selectedOrder.zone && `, ${selectedOrder.zone}`}
                               <div className="mt-2">
-                                <a 
-                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((selectedOrder.address || '') + (selectedOrder.zone ? ' ' + selectedOrder.zone : ''))}`} 
-                                  target="_blank" 
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((selectedOrder.address || '') + (selectedOrder.zone ? ' ' + selectedOrder.zone : ''))}`}
+                                  target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 text-xs font-semibold rounded-md border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                                 >
@@ -397,16 +436,16 @@ export default function Orders() {
                 </div>
 
                 {selectedOrder.cancelReason && (
-                   <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl border border-red-200 dark:border-red-800/50 transition-colors">
-                     <div className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase mb-1">Cancellation Reason</div>
-                     <div className="text-sm text-red-800 dark:text-red-300">{selectedOrder.cancelReason}</div>
-                   </div>
+                  <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl border border-red-200 dark:border-red-800/50 transition-colors">
+                    <div className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase mb-1">Cancellation Reason</div>
+                    <div className="text-sm text-red-800 dark:text-red-300">{selectedOrder.cancelReason}</div>
+                  </div>
                 )}
               </div>
 
               {/* Right Col - Items */}
               <div className="md:w-72">
-                <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-3 flex items-center gap-2"><PackageOpen size={16}/> Items</h3>
+                <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-3 flex items-center gap-2"><PackageOpen size={16} /> Items</h3>
                 <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden divide-y divide-neutral-100 dark:divide-neutral-700 transition-colors">
                   {selectedOrder.items.map((item, i) => (
                     <div key={i} className="p-3 flex items-start gap-3">
@@ -457,9 +496,9 @@ export default function Orders() {
                   <option value="delivered">Delivered</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
-                
+
                 {selectedOrder.status !== 'cancelled' && (
-                  <button 
+                  <button
                     onClick={() => setCancelModalOrder(selectedOrder)}
                     className="px-3 py-2 text-red-600 dark:text-red-400 font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors text-sm"
                   >
@@ -467,7 +506,7 @@ export default function Orders() {
                   </button>
                 )}
               </div>
-              <button 
+              <button
                 onClick={() => handleDeleteOrder(selectedOrder.id)}
                 className="px-4 py-2.5 text-neutral-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 font-medium rounded-lg transition-colors flex items-center gap-2 text-sm"
               >
@@ -477,6 +516,87 @@ export default function Orders() {
           </div>
         </div>
       )}
+
+      {/* Hidden Print Layout (80mm) */}
+      {selectedOrder && (
+        <div className="hidden print:block w-[80mm] m-0 p-0 text-black bg-white font-mono text-sm leading-snug">
+          <div className="text-center font-bold text-xl mb-1">ShawarBQ</div>
+          <div className="text-center text-sm mb-4">Beyond Basic Bite</div>
+
+          <div className="text-center font-bold text-lg mb-4">
+            {selectedOrder.orderType === 'delivery' ? 'DELIVERY' : 'PICKUP'} ORDER
+          </div>
+
+          <div className="flex justify-between mb-1">
+            <span>Order:</span> <span className="font-bold">#{selectedOrder.orderCode}</span>
+          </div>
+          <div className="flex justify-between mb-1">
+            <span>Date:</span> <span>{new Date(selectedOrder.createdAt?.seconds * 1000 || Date.now()).toLocaleString()}</span>
+          </div>
+
+          <div className="print-customer-only">
+            <div className="flex justify-between mb-1">
+              <span>Phone:</span> <span>{selectedOrder.phone}</span>
+            </div>
+            {selectedOrder.guestName && (
+              <div className="flex justify-between mb-1">
+                <span>Name:</span> <span>{selectedOrder.guestName}</span>
+              </div>
+            )}
+            {selectedOrder.address && (
+              <>
+                <div className="border-t border-dashed border-black my-2"></div>
+                <div className="font-bold">ADDRESS:</div>
+                <div className="mt-1">{selectedOrder.address}</div>
+                {selectedOrder.zone && <div className="mt-1 font-bold">Zone: {selectedOrder.zone}</div>}
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-dashed border-black my-2"></div>
+          <div className="flex justify-between font-bold mb-1">
+            <span>Item</span>
+            <span className="print-customer-only">Qty x Price</span>
+            <span className="hidden print-kitchen-only">Qty</span>
+          </div>
+          <div className="border-t border-dashed border-black my-2"></div>
+
+          {selectedOrder.items.map((item, i) => (
+            <div key={i} className="flex justify-between mb-1">
+              <span className="flex-1 pr-2">{item.name}</span>
+              <span className="print-customer-only">{item.qty || item.quantity} x {item.price}</span>
+              <span className="hidden print-kitchen-only">{item.qty || item.quantity}</span>
+            </div>
+          ))}
+
+          <div className="print-customer-only">
+            <div className="border-t border-dashed border-black my-2"></div>
+            <div className="flex justify-between mb-1">
+              <span>Subtotal:</span> <span>{selectedOrder.subtotal}</span>
+            </div>
+            {selectedOrder.deliveryFee && selectedOrder.deliveryFee > 0 ? (
+              <div className="flex justify-between mb-1">
+                <span>Delivery:</span> <span>{selectedOrder.deliveryFee}</span>
+              </div>
+            ) : null}
+            <div className="flex justify-between font-bold text-lg mt-2">
+              <span>TOTAL:</span>
+              <span>PKR {selectedOrder.subtotal + (selectedOrder.deliveryFee || 0)}</span>
+            </div>
+          </div>
+
+          {selectedOrder.notes && (
+            <>
+              <div className="border-t border-dashed border-black my-2"></div>
+              <div className="font-bold">NOTES:</div>
+              <div className="border border-black p-1 mt-1 text-base">{selectedOrder.notes}</div>
+            </>
+          )}
+
+          <div className="text-center mt-6 mb-8 print-customer-only">Thank you!</div>
+        </div>
+      )}
+
     </div>
   );
 }

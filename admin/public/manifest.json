@@ -1,0 +1,9 @@
+{
+  "short_name": "Admin",
+  "name": "ShawarBQ Admin",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#f59e0b",
+  "background_color": "#ffffff",
+  "icons": []
+}

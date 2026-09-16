@@ -9,3 +9,32 @@ body {
   background-color: var(--color-neutral-900);
   color: var(--color-neutral-100);
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print\:block, .print\:block * {
+    visibility: visible;
+  }
+  .print\:block {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  @page {
+    margin: 0;
+  }
+  
+  body[data-print-type="kitchen"] .print-customer-only {
+    display: none !important;
+  }
+  
+  body[data-print-type="kitchen"] .print-kitchen-only {
+    display: inline-block !important;
+  }
+  
+  body[data-print-type="customer"] .print-kitchen-only {
+    display: none !important;
+  }
+}
