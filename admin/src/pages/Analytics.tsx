@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, query, where, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, DollarSign, ShoppingBag, Clock, Package } from 'lucide-react';
+import { TrendingUp, DollarSign, ShoppingBag, Package } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
 
 type Order = {
@@ -192,7 +192,7 @@ export default function Analytics() {
                       borderRadius: '8px',
                       fontSize: '13px',
                     }}
-                    formatter={(value: number, name: string) => [
+                    formatter={(value: any, name: any) => [
                       name === 'revenue' ? `PKR ${value.toLocaleString()}` : value,
                       name === 'revenue' ? 'Revenue' : 'Orders'
                     ]}

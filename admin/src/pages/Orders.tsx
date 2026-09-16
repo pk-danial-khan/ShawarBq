@@ -180,11 +180,7 @@ export default function Orders() {
     }
   };
 
-  const nextStatusMap: Record<string, string> = {
-    pending: 'preparing',
-    preparing: 'out_for_delivery',
-    out_for_delivery: 'delivered'
-  };
+
 
   return (
     <div className="max-w-6xl mx-auto h-full flex flex-col text-neutral-800 dark:text-neutral-200 transition-colors">
