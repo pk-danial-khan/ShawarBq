@@ -18,6 +18,7 @@ function CartBadge({ count }: { count: number }) {
 
 import OrderTypePicker from '@/components/OrderTypePicker';
 import { useOrderType } from '@/context/OrderTypeContext';
+import { useAuth } from '@/context/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
@@ -27,14 +28,19 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   
   const { orderType, isLoading } = useOrderType();
+  const { user, isLoading: authLoading } = useAuth();
   const [pickerVisible, setPickerVisible] = React.useState(false);
+  const [hasShownOnLoad, setHasShownOnLoad] = React.useState(false);
 
-  // Show picker on launch if orderType is null
+  // Show picker on launch if orderType is null or user is not logged in
   React.useEffect(() => {
-    if (!isLoading && orderType === null) {
-      setPickerVisible(true);
+    if (!isLoading && !authLoading && !hasShownOnLoad) {
+      if (!user || orderType === null) {
+        setPickerVisible(true);
+      }
+      setHasShownOnLoad(true);
     }
-  }, [isLoading, orderType]);
+  }, [isLoading, authLoading, hasShownOnLoad, user, orderType]);
 
   return (
     <>

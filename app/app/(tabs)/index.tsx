@@ -13,6 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { Ionicons } from '@expo/vector-icons';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
@@ -44,7 +45,7 @@ interface PopularCardProps {
   item: PopularItem;
 }
 
-function PopularCard({ item }: PopularCardProps) {
+const PopularCard = React.memo(function PopularCard({ item }: PopularCardProps) {
   const { theme } = useTheme();
   const { dispatch } = useCart();
   const c = theme.colors;
@@ -98,18 +99,18 @@ function PopularCard({ item }: PopularCardProps) {
             onPress={handleAdd}
             style={({ pressed }) => [
               styles.popularAddBtn,
-              { backgroundColor: pressed ? c.goldDim : c.gold },
+              { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
             ]}
             accessibilityRole="button"
             accessibilityLabel={`Add ${item.name} to cart`}
           >
-            <Ionicons name="add" size={18} color={c.chipActiveText} />
+            <Ionicons name="add" size={18} color="#FFFFFF" />
           </Pressable>
         </View>
       </View>
     </View>
   );
-}
+});
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -142,13 +143,51 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: c.bg }]}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* ── Hero Section ── */}
-      <View style={styles.hero}>
+    <>
+      <Head>
+        <title>ShawarBQ | Best BBQ & Shawarma in Bahria Town, Lahore</title>
+        <meta
+          name="description"
+          content="Order live from ShawarBQ Bahria Town, Lahore. Fresh BBQ, Shawarmas, and Naans delivered to your doorstep."
+        />
+        <meta property="og:title" content="ShawarBQ | Best BBQ & Shawarma in Bahria Town, Lahore" />
+        <meta
+          property="og:description"
+          content="Order live from ShawarBQ Bahria Town, Lahore. Fresh BBQ, Shawarmas, and Naans delivered to your doorstep."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="/assets/splash-icon.png" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": ["Restaurant", "LocalBusiness"],
+              "name": "ShawarBQ - Beyond Basic Bite",
+              "image": "https://shawarbq.com/assets/icon.png",
+              "telephone": "0329-4015523",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Plaza G5, Eiffel Tower Rd, Violet Block, Bahria Town",
+                "addressLocality": "Lahore",
+                "postalCode": "53720",
+                "addressRegion": "Punjab",
+                "addressCountry": "Pakistan"
+              },
+              "servesCuisine": ["Shawarma", "Barbecue", "Fast Food", "Naan"],
+              "priceRange": "$$",
+              "url": "https://shawarbq.com"
+            })
+          }}
+        />
+      </Head>
+      <ScrollView
+        style={[styles.container, { backgroundColor: c.bg }]}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* ── Hero Section ── */}
+        <View style={styles.hero}>
         <View style={{ position: 'absolute', top: Math.max(insets.top + 8, 16), right: 16, zIndex: 10 }}>
           <OrderTypePill />
         </View>
@@ -179,16 +218,17 @@ export default function HomeScreen() {
           style={({ pressed }) => [
             styles.orderBtn,
             {
-              backgroundColor: pressed ? c.goldDim : c.gold,
+              backgroundColor: c.red,
+              opacity: pressed ? 0.85 : 1,
             },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Go to Menu to order now"
         >
-          <Text style={[styles.orderBtnText, { color: '#000000' }]}>
+          <Text style={[styles.orderBtnText, { color: '#FFFFFF' }]}>
             ORDER NOW
           </Text>
-          <Ionicons name="arrow-forward" size={18} color="#000000" style={{ marginLeft: 6 }} />
+          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 6 }} />
         </Pressable>
 
         {/* Track Order CTA */}
@@ -199,6 +239,7 @@ export default function HomeScreen() {
             {
               backgroundColor: pressed ? c.cardBg : 'transparent',
               borderColor: c.gold,
+              opacity: pressed ? 0.8 : 1,
             },
           ]}
           accessibilityRole="button"
@@ -242,6 +283,9 @@ export default function HomeScreen() {
             renderItem={({ item }) => <PopularCard item={item} />}
             contentContainerStyle={styles.popularList}
             scrollEnabled
+            initialNumToRender={3}
+            maxToRenderPerBatch={3}
+            windowSize={3}
           />
         )}
       </View>
@@ -250,7 +294,10 @@ export default function HomeScreen() {
       <View style={styles.contactRow}>
         <Pressable 
           onPress={() => Linking.openURL(`tel:${BRAND.phone.replace(/[^0-9+]/g, '')}`)}
-          style={[styles.callCard, { backgroundColor: c.cardBg, borderColor: c.cardBorder, flex: 1 }]}
+          style={({ pressed }) => [
+            styles.callCard,
+            { backgroundColor: c.cardBg, borderColor: c.cardBorder, flex: 1, opacity: pressed ? 0.8 : 1 }
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Call us"
         >
@@ -263,7 +310,10 @@ export default function HomeScreen() {
 
         <Pressable 
           onPress={() => Linking.openURL(`https://wa.me/${BRAND.phone.replace(/[^0-9+]/g, '')}`)}
-          style={[styles.callCard, { backgroundColor: '#25D366' + '22', borderColor: '#25D366', flex: 1 }]}
+          style={({ pressed }) => [
+            styles.callCard,
+            { backgroundColor: '#25D36622', borderColor: '#25D366', flex: 1, opacity: pressed ? 0.8 : 1 }
+          ]}
           accessibilityRole="button"
           accessibilityLabel="WhatsApp us"
         >
@@ -277,6 +327,7 @@ export default function HomeScreen() {
 
       <View style={{ height: 24 }} />
     </ScrollView>
+    </>
   );
 }
 

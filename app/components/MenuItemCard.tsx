@@ -1,6 +1,6 @@
 // components/MenuItemCard.tsx
-import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View, Alert } from 'react-native';
+import React, { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/theme';
 import { useCart } from '@/context/CartContext';
@@ -12,10 +12,12 @@ interface MenuItemCardProps {
   category: string;
 }
 
-export default function MenuItemCard({ item, category }: MenuItemCardProps) {
+export default React.memo(function MenuItemCard({ item, category }: MenuItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const { dispatch } = useCart();
+
+  const [selectedWeight, setSelectedWeight] = useState<'1KG' | 'HALF_KG'>('1KG');
 
   const isWeight = isWeightPriced(item);
   const imageUrl = getItemImage(item, category);
@@ -29,46 +31,31 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
 
   const handleAdd = () => {
     if (isWeight) {
-      Alert.alert(
-        'Select Weight',
-        `Choose weight for ${item.name}`,
-        [
-          {
-            text: `1 KG (PKR ${item.priceKg?.toLocaleString()})`,
-            onPress: () => {
-              dispatch({
-                type: 'ADD_ITEM',
-                payload: {
-                  id: `${itemId}__1KG`,
-                  name: `${item.name} (1KG)`,
-                  category,
-                  price: item.priceKg!,
-                  priceLabel: `PKR ${item.priceKg?.toLocaleString()}/kg`,
-                  image: imageUrl,
-                },
-              });
-            },
+      if (selectedWeight === '1KG') {
+        dispatch({
+          type: 'ADD_ITEM',
+          payload: {
+            id: `${itemId}__1KG`,
+            name: `${item.name} (1KG)`,
+            category,
+            price: item.priceKg!,
+            priceLabel: `PKR ${item.priceKg?.toLocaleString()}/kg`,
+            image: imageUrl,
           },
-          {
-            text: `1/2 KG (PKR ${item.priceHalfKg?.toLocaleString()})`,
-            onPress: () => {
-              dispatch({
-                type: 'ADD_ITEM',
-                payload: {
-                  id: `${itemId}__HALF_KG`,
-                  name: `${item.name} (1/2KG)`,
-                  category,
-                  price: item.priceHalfKg!,
-                  priceLabel: `PKR ${item.priceHalfKg?.toLocaleString()}`,
-                  image: imageUrl,
-                },
-              });
-            },
+        });
+      } else {
+        dispatch({
+          type: 'ADD_ITEM',
+          payload: {
+            id: `${itemId}__HALF_KG`,
+            name: `${item.name} (1/2KG)`,
+            category,
+            price: item.priceHalfKg!,
+            priceLabel: `PKR ${item.priceHalfKg?.toLocaleString()}`,
+            image: imageUrl,
           },
-          { text: 'Cancel', style: 'cancel' },
-        ],
-        { cancelable: true }
-      );
+        });
+      }
     } else {
       dispatch({
         type: 'ADD_ITEM',
@@ -106,14 +93,19 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
         ) : null}
         <View style={styles.priceRow}>
           {isWeight ? (
-            <PriceTag priceKg={item.priceKg} priceHalfKg={item.priceHalfKg} size="md" />
+            <PriceTag 
+              priceKg={item.priceKg} 
+              priceHalfKg={item.priceHalfKg} 
+              size="md" 
+              selectedWeight={selectedWeight}
+              onSelectWeight={setSelectedWeight}
+            />
           ) : (
             <PriceTag price={item.price} size="md" />
           )}
         </View>
       </View>
 
-      {/* Right: Food Image with overlaid/adjacent + ADD button */}
       <View style={styles.imageContainer}>
         <Image
           source={{ uri: imageUrl }}
@@ -125,13 +117,15 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
           style={({ pressed }) => [
             styles.addPill,
             {
-              backgroundColor: pressed ? c.goldDim : c.gold,
+              backgroundColor: c.red,
+              opacity: pressed ? 0.8 : 1,
             },
           ]}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${item.name} to cart`}
         >
-          <Ionicons name="add" size={16} color="#000000" />
-          <Text style={[styles.addText, { color: '#000000' }]}>ADD</Text>
+          <Text style={[styles.addText, { color: '#FFFFFF' }]}>Add to Cart</Text>
         </Pressable>
       </View>
     </View>
@@ -184,19 +178,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 3,
     elevation: 3,
-    gap: 2,
+    gap: 4,
   },
   addText: {
     color: '#FFFFFF',
     fontFamily: 'Inter_700Bold',
-    fontSize: 11,
+    fontSize: 10,
     letterSpacing: 0.5,
   },
 });

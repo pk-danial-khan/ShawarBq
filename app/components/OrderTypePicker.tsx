@@ -24,7 +24,7 @@ export default function OrderTypePicker({ visible, onClose, forceSelection = fal
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={() => {
         if (!forceSelection) onClose();
       }}
@@ -94,14 +94,16 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.6)',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    width: '100%',
+    maxWidth: 400,
+    borderRadius: 24,
     borderWidth: 1,
     padding: 24,
-    paddingBottom: Platform.OS === 'ios' ? 40 : 24,
   },
   closeBtn: {
     position: 'absolute',

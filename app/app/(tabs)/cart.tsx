@@ -125,24 +125,27 @@ export default function CartScreen() {
   if (state.items.length === 0) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]} edges={['top', 'left', 'right']}>
-        <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
+        <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
+          <Text style={[styles.headerTitle, { color: c.gold }]}>CART</Text>
         </View>
         <View style={styles.emptyState}>
-          <Ionicons name="cart-outline" size={72} color={c.cardBorder} />
+          <Ionicons name="basket-outline" size={72} color={c.gold} />
           <Text style={[styles.emptyTitle, { color: c.text }]}>
-            Your cart is empty
+            Your bucket is empty
           </Text>
           <Text style={[styles.emptySub, { color: c.textMuted }]}>
-            Add items from the menu to get started
+            Delicious shawarmas and juicy BBQ are just a tap away
           </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Browse Menu"
-            style={({ pressed }) => [styles.browseBtn, { backgroundColor: pressed ? c.goldDim : c.gold }]}
+            style={({ pressed }) => [
+              styles.browseBtn,
+              { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
+            ]}
             onPress={() => router.push('/(tabs)/menu' as any)}
           >
-            <Text style={[styles.browseBtnText, { color: c.chipActiveText }]}>BROWSE MENU</Text>
+            <Text style={[styles.browseBtnText, { color: '#FFFFFF' }]}>BROWSE MENU</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -153,12 +156,12 @@ export default function CartScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]} edges={['top', 'left', 'right']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
-        <Text style={[styles.headerTitle, { color: c.text }]}>CART</Text>
+        <Text style={[styles.headerTitle, { color: c.gold }]}>CART</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <OrderTypePill />
           <Pressable 
             onPress={handleClear} 
-            style={styles.clearBtn}
+            style={({ pressed }) => [styles.clearBtn, { opacity: pressed ? 0.6 : 1 }]}
             accessibilityRole="button"
             accessibilityLabel="Clear all items from cart"
           >
@@ -200,15 +203,15 @@ export default function CartScreen() {
           onPress={handleCheckout}
           style={({ pressed }) => [
             styles.checkoutBtn,
-            { backgroundColor: pressed ? c.redDark : c.red },
+            { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Proceed to checkout"
         >
-          <Text style={[styles.checkoutText, { color: c.white }]}>
+          <Text style={[styles.checkoutText, { color: '#FFFFFF' }]}>
             CHECKOUT
           </Text>
-          <Ionicons name="arrow-forward" size={18} color={c.white} style={{ marginLeft: 8 }} />
+          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 8 }} />
         </Pressable>
       </View>
     </SafeAreaView>

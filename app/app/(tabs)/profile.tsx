@@ -139,8 +139,7 @@ function UserCard() {
       setPhone(phoneEdit.trim());
       setPhoneEditing(false);
     } catch {
-      if (Platform.OS === 'web') window.alert('Could not save phone number. Please try again.');
-      else Alert.alert('Error', 'Could not save phone number. Please try again.');
+      Alert.alert('Error', 'Could not save phone number. Please try again.');
     } finally {
       setPhoneSaving(false);
     }
@@ -155,8 +154,7 @@ function UserCard() {
       setAddresses(updated);
       setNewAddress('');
     } catch {
-      if (Platform.OS === 'web') window.alert('Could not save address. Please try again.');
-      else Alert.alert('Error', 'Could not save address. Please try again.');
+      Alert.alert('Error', 'Could not save address. Please try again.');
     } finally {
       setAddrSaving(false);
     }
@@ -172,17 +170,9 @@ function UserCard() {
           await updateDoc(doc(db, 'users', user.uid), { addresses: updated });
           setAddresses(updated);
         } catch {
-          if (Platform.OS === 'web') window.alert('Could not delete address.');
-          else Alert.alert('Error', 'Could not delete address.');
+          Alert.alert('Error', 'Could not delete address.');
         }
       };
-
-      if (Platform.OS === 'web') {
-        if (window.confirm('Delete this saved address?')) {
-          doDelete();
-        }
-        return;
-      }
 
       Alert.alert('Remove Address', 'Delete this saved address?', [
         { text: 'Cancel', style: 'cancel' },
@@ -197,12 +187,12 @@ function UserCard() {
       if (window.confirm('Are you sure you want to sign out?')) {
         signOut();
       }
-      return;
+    } else {
+      Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Sign Out', style: 'destructive', onPress: () => signOut() },
+      ]);
     }
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: () => signOut() },
-    ]);
   };
 
   const displayName = user?.displayName ?? user?.email ?? 'User';

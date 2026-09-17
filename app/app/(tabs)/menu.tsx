@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Head from 'expo-router/head';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import { useTheme } from '@/theme/theme';
@@ -66,6 +67,18 @@ export default function MenuScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
+      <Head>
+        <title>Menu & Deals | ShawarBQ Bahria Town Lahore</title>
+        <meta
+          name="description"
+          content="Explore ShawarBQ's full menu: Chicken Tikka, Beef Burgers, Shawarma rolls, Platters, and Loaded Fries in Bahria Town Lahore."
+        />
+        <meta property="og:title" content="Menu & Deals | ShawarBQ Bahria Town Lahore" />
+        <meta
+          property="og:description"
+          content="Explore ShawarBQ's full menu: Chicken Tikka, Beef Burgers, Shawarma rolls, Platters, and Loaded Fries in Bahria Town Lahore."
+        />
+      </Head>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: c.cardBg, borderBottomColor: c.cardBorder }]}>
         <View style={styles.headerTitleRow}>
@@ -123,6 +136,9 @@ export default function MenuScreen() {
           )}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={5}
         />
       )}
     </SafeAreaView>

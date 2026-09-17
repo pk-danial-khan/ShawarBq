@@ -17,6 +17,7 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc, collection, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import * as Notifications from 'expo-notifications';
@@ -53,7 +54,7 @@ export default function CheckoutScreen() {
   const [detailedAddress, setDetailedAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
-  const [errors, setErrors] = useState({ name: false, phone: false, address: false });
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
 
   const [acceptingOrders, setAcceptingOrders] = useState(true);
 
@@ -91,23 +92,28 @@ export default function CheckoutScreen() {
 
   const handlePlaceOrder = async () => {
     if (!acceptingOrders) {
-      if (Platform.OS === 'web') {
-        window.alert('Sorry, we are not accepting orders right now.');
-      } else {
-        Alert.alert('Store Closed', 'Sorry, we are not accepting orders right now.');
-      }
+      Alert.alert('Store Closed', 'Sorry, we are not accepting orders right now.');
       return;
     }
 
-    const newErrors = { name: false, phone: false, address: false };
+    if (state.items.length === 0) {
+      Alert.alert('Empty Cart', 'Your cart is empty. Please add items before placing an order.');
+      return;
+    }
+
+    const newErrors: { name?: string; phone?: string; address?: string } = {};
     let hasError = false;
 
-    if (!name.trim()) {
-      newErrors.name = true;
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName.length < 3) {
+      newErrors.name = 'Please enter your full name (at least 3 letters)';
       hasError = true;
     }
-    if (!phone.trim()) {
-      newErrors.phone = true;
+
+    const cleanPhone = phone.replace(/[\s\-()]/g, '');
+    const pakPhoneRegex = /^((\+92)?|0)3[0-9]{9}$/;
+    if (!cleanPhone || !pakPhoneRegex.test(cleanPhone)) {
+      newErrors.phone = 'Please enter a valid mobile number (e.g. 03294015523)';
       hasError = true;
     }
 
@@ -116,8 +122,8 @@ export default function CheckoutScreen() {
     let zoneName = '';
     if (orderType === 'delivery') {
       finalAddress = detailedAddress.trim();
-      if (!finalAddress) {
-        newErrors.address = true;
+      if (!finalAddress || finalAddress.length < 8) {
+        newErrors.address = 'Please enter a complete delivery address (at least 8 characters)';
         hasError = true;
       }
       zoneName = ZONES[selectedZoneIndex].label;
@@ -127,7 +133,6 @@ export default function CheckoutScreen() {
     setErrors(newErrors);
 
     if (hasError) {
-      if (Platform.OS === 'web') window.alert('Please fill out all required fields.');
       return;
     }
 
@@ -184,7 +189,7 @@ export default function CheckoutScreen() {
       router.replace({ pathname: '/order-confirmation', params: { orderCode, isGuest: user ? 'false' : 'true' } } as any);
     } catch (error) {
       console.error('Order placement failed:', error);
-      if (Platform.OS === 'web') window.alert('Failed to place order. Please try again.');
+      Alert.alert('Order Failed', 'Failed to place order. Please try again.');
     } finally {
       setPlacingOrder(false);
     }
@@ -200,6 +205,14 @@ export default function CheckoutScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
+      <Head>
+        <title>Checkout | ShawarBQ Bahria Town Lahore</title>
+        <meta
+          name="description"
+          content="Complete your order for delicious Shawarma and BBQ at ShawarBQ Bahria Town Lahore."
+        />
+        <meta property="og:title" content="Checkout | ShawarBQ Bahria Town Lahore" />
+      </Head>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
@@ -224,27 +237,38 @@ export default function CheckoutScreen() {
           <View style={styles.section}>
             <Text style={[styles.sectionHeader, { color: c.text }]}>Contact Details</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
-              <View style={[styles.inputWrap, { borderColor: errors.name ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 12 }]}>
+              <View style={[styles.inputWrap, { borderColor: errors.name ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: errors.name ? 4 : 12 }]}>
                 <Ionicons name="person-outline" size={16} color={errors.name ? c.red : c.textMuted} style={{ marginRight: 8 }} />
                 <TextInput
                   style={[styles.input, { color: c.text }]}
-                  placeholder={errors.name ? "Full Name is required" : "Full Name"}
-                  placeholderTextColor={errors.name ? c.red : c.textMuted}
+                  placeholder="Full Name (e.g. Ali Ahmed)"
+                  placeholderTextColor={c.textMuted}
                   value={name}
-                  onChangeText={(val) => { setName(val); if(errors.name) setErrors({...errors, name: false}); }}
+                  onChangeText={(val) => { setName(val); if(errors.name) setErrors(prev => ({...prev, name: undefined})); }}
                 />
               </View>
+              {errors.name ? (
+                <Text style={{ color: c.red, fontSize: 11, fontFamily: 'Inter_500Medium', marginBottom: 10, marginLeft: 4 }}>
+                  {errors.name}
+                </Text>
+              ) : null}
+
               <View style={[styles.inputWrap, { borderColor: errors.phone ? c.red : c.cardBorder, backgroundColor: c.inputBg }]}>
                 <Ionicons name="call-outline" size={16} color={errors.phone ? c.red : c.textMuted} style={{ marginRight: 8 }} />
                 <TextInput
                   style={[styles.input, { color: c.text }]}
-                  placeholder={errors.phone ? "Phone number is required" : "Phone number"}
-                  placeholderTextColor={errors.phone ? c.red : c.textMuted}
+                  placeholder="Mobile (e.g. 03294015523)"
+                  placeholderTextColor={c.textMuted}
                   value={phone}
-                  onChangeText={(val) => { setPhone(val); if(errors.phone) setErrors({...errors, phone: false}); }}
+                  onChangeText={(val) => { setPhone(val); if(errors.phone) setErrors(prev => ({...prev, phone: undefined})); }}
                   keyboardType="phone-pad"
                 />
               </View>
+              {errors.phone ? (
+                <Text style={{ color: c.red, fontSize: 11, fontFamily: 'Inter_500Medium', marginTop: 4, marginLeft: 4 }}>
+                  {errors.phone}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -267,7 +291,7 @@ export default function CheckoutScreen() {
                 </View>
               ) : (
                 <>
-                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 12, marginBottom: 6, marginTop: 4 }}>Delivery Zone</Text>
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 12, marginBottom: 6, marginTop: 4 }}>Select (Area/Sector)</Text>
                   
                   <Pressable 
                     onPress={() => setShowZoneModal(true)}
@@ -284,14 +308,14 @@ export default function CheckoutScreen() {
                     <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }} onPress={() => setShowZoneModal(false)}>
                       <Pressable style={{ backgroundColor: c.cardBg, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: c.cardBorder }}>
                         <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: c.cardBorder }}>
-                          <Text style={{ color: c.text, fontSize: 16, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>Select Delivery Zone</Text>
+                          <Text style={{ color: c.text, fontSize: 16, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>Select (Area/Sector)</Text>
                         </View>
                         {ZONES.map((zone, idx) => (
                           <TouchableOpacity
                             key={idx}
                             style={[
                               { flexDirection: 'row', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: c.cardBorder },
-                              idx === selectedZoneIndex && { backgroundColor: '#FEE2E2' }
+                              idx === selectedZoneIndex && { backgroundColor: c.gold + '1A' }
                             ]}
                             onPress={() => {
                               setSelectedZoneIndex(idx);
@@ -314,12 +338,17 @@ export default function CheckoutScreen() {
                   <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg }]}>
                     <TextInput
                       style={[styles.input, { color: c.text }]}
-                      placeholder={errors.address ? "Address is required" : "e.g. House 123, Street 4"}
-                      placeholderTextColor={errors.address ? c.red : c.textMuted}
+                      placeholder="e.g. House 123, Street 4, Sector C"
+                      placeholderTextColor={c.textMuted}
                       value={detailedAddress}
-                      onChangeText={(val) => { setDetailedAddress(val); if(errors.address) setErrors({...errors, address: false}); }}
+                      onChangeText={(val) => { setDetailedAddress(val); if(errors.address) setErrors(prev => ({...prev, address: undefined})); }}
                     />
                   </View>
+                  {errors.address ? (
+                    <Text style={{ color: c.red, fontSize: 11, fontFamily: 'Inter_500Medium', marginTop: 4, marginLeft: 4 }}>
+                      {errors.address}
+                    </Text>
+                  ) : null}
                 </>
               )}
             </View>
@@ -398,7 +427,7 @@ export default function CheckoutScreen() {
           <View style={styles.footerRow}>
             <View>
               <Text style={{ fontSize: 12, color: c.textMuted, fontFamily: 'Inter_500Medium' }}>Total to Pay</Text>
-              <Text style={{ fontSize: 20, color: c.text, fontFamily: 'Inter_700Bold' }}>
+              <Text style={{ fontSize: 20, color: c.gold, fontFamily: 'Inter_700Bold' }}>
                 PKR {(subtotal + (orderType === 'delivery' ? ZONES[selectedZoneIndex].fee : 0)).toLocaleString()}
               </Text>
             </View>
@@ -407,15 +436,15 @@ export default function CheckoutScreen() {
               disabled={placingOrder}
               style={({ pressed }) => [
                 styles.placeOrderBtn,
-                { backgroundColor: pressed ? c.goldDim : c.gold, opacity: placingOrder ? 0.6 : 1 },
+                { backgroundColor: c.red, opacity: placingOrder ? 0.6 : (pressed ? 0.8 : 1) },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Place Order"
             >
               {placingOrder ? (
-                <ActivityIndicator color="#000000" size="small" />
+                <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
-                <Text style={[styles.placeOrderText, { color: '#000000' }]}>Place Order</Text>
+                <Text style={[styles.placeOrderText, { color: '#FFFFFF' }]}>Place Order</Text>
               )}
             </Pressable>
           </View>

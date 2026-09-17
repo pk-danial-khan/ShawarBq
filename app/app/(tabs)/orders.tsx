@@ -114,16 +114,19 @@ export default function OrdersScreen() {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
         <View style={styles.emptyWrap}>
-          <Ionicons name="receipt-outline" size={64} color={c.textMuted} style={{ marginBottom: 16 }} />
+          <Ionicons name="receipt-outline" size={64} color={c.gold} style={{ marginBottom: 16 }} />
           <Text style={[styles.emptyTitle, { color: c.text }]}>NOT LOGGED IN</Text>
           <Text style={[styles.emptySubtitle, { color: c.textMuted }]}>
             Log in to view your order history
           </Text>
           <Pressable
-            style={({ pressed }) => [styles.loginBtn, { backgroundColor: pressed ? c.goldDim : c.gold }]}
+            style={({ pressed }) => [
+              styles.loginBtn,
+              { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
+            ]}
             onPress={() => router.push('/(auth)/login?returnUrl=/(tabs)/orders' as any)}
           >
-            <Text style={[styles.loginBtnText, { color: c.chipActiveText }]}>LOGIN</Text>
+            <Text style={[styles.loginBtnText, { color: '#FFFFFF' }]}>LOGIN</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -133,23 +136,26 @@ export default function OrdersScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
       <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
-        <Text style={[styles.headerTitle, { color: c.text }]}>MY ORDERS</Text>
+        <Text style={[styles.headerTitle, { color: c.gold }]}>MY ORDERS</Text>
       </View>
       
       {orders.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <Ionicons name="restaurant-outline" size={64} color={c.textMuted} style={{ marginBottom: 16 }} />
-          <Text style={[styles.emptyTitle, { color: c.text }]}>NO ORDERS YET</Text>
+          <Ionicons name="receipt-outline" size={64} color={c.gold} style={{ marginBottom: 16 }} />
+          <Text style={[styles.emptyTitle, { color: c.text }]}>No recent orders</Text>
           <Text style={[styles.emptySubtitle, { color: c.textMuted }]}>
-            Hungry? Start exploring our menu.
+            You have not placed any orders yet. Start your feast today!
           </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Start Ordering"
-            style={({ pressed }) => [styles.loginBtn, { backgroundColor: pressed ? c.goldDim : c.gold }]}
+            style={({ pressed }) => [
+              styles.loginBtn,
+              { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
+            ]}
             onPress={() => router.push('/(tabs)/menu' as any)}
           >
-            <Text style={[styles.loginBtnText, { color: c.chipActiveText }]}>START ORDERING</Text>
+            <Text style={[styles.loginBtnText, { color: '#FFFFFF' }]}>START ORDERING</Text>
           </Pressable>
         </View>
       ) : (
@@ -165,7 +171,7 @@ export default function OrdersScreen() {
                 onPress={() => router.push(`/order/${item.id}` as any)}
                 style={({ pressed }) => [
                   styles.orderCard,
-                  { backgroundColor: c.cardBg, borderColor: c.cardBorder, opacity: pressed ? 0.7 : 1 }
+                  { backgroundColor: c.cardBg, borderColor: c.cardBorder, opacity: pressed ? 0.85 : 1 },
                 ]}
               >
                 <View style={styles.cardHeader}>

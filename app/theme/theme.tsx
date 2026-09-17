@@ -8,10 +8,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Primary Brand Colors from ShawarBQ Official Identity:
 // Golden Yellow (#FFB800) from logo & poster + Charcoal (#0D0D0D)
 export const colors = {
-  gold: '#FFB800', // Signature golden yellow from ShawarBQ poster
+  gold: '#FFC000',
   black: '#0D0D0D',
   pureBlack: '#000000',
-  red: '#DC2626',
+  red: '#C00000',
   gray: '#7F7F7F',
   white: '#FFFFFF',
 
@@ -32,11 +32,11 @@ export const colors = {
 } as const;
 
 export const lightColors = {
-  gold: '#FFB800', // Signature golden yellow
+  gold: '#FFC000',
   black: '#F8F9FA',
   pureBlack: '#000000',
-  red: '#DC2626',
-  gray: '#6B7280',
+  red: '#C00000',
+  gray: '#7F7F7F',
   white: '#FFFFFF',
 
   // Light palette

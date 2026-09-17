@@ -1,6 +1,6 @@
 // components/PriceTag.tsx
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useTheme } from '@/theme/theme';
 
 interface PriceTagProps {
@@ -8,6 +8,8 @@ interface PriceTagProps {
   priceKg?: number;
   priceHalfKg?: number;
   size?: 'sm' | 'md' | 'lg';
+  selectedWeight?: '1KG' | 'HALF_KG';
+  onSelectWeight?: (w: '1KG' | 'HALF_KG') => void;
 }
 
 export default function PriceTag({
@@ -15,6 +17,8 @@ export default function PriceTag({
   priceKg,
   priceHalfKg,
   size = 'md',
+  selectedWeight,
+  onSelectWeight,
 }: PriceTagProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -25,22 +29,28 @@ export default function PriceTag({
   if (priceKg !== undefined && priceHalfKg !== undefined) {
     return (
       <View style={styles.kgContainer}>
-        <View style={styles.kgRow}>
-          <Text style={[styles.kgLabel, { color: c.textMuted, fontSize: labelSize }]}>
-            1kg
+        <Pressable 
+          onPress={() => onSelectWeight?.('1KG')}
+          style={[styles.kgRow, selectedWeight === '1KG' && { backgroundColor: c.gold + '22', borderRadius: 4, paddingHorizontal: 4, marginLeft: -4 }]}
+        >
+          <Text style={[styles.kgLabel, { color: selectedWeight === '1KG' ? c.gold : c.textMuted, fontSize: labelSize }]}>
+            1KG
           </Text>
           <Text style={[styles.price, { color: c.gold, fontSize }]}>
             PKR {priceKg.toLocaleString()}
           </Text>
-        </View>
-        <View style={styles.kgRow}>
-          <Text style={[styles.kgLabel, { color: c.textMuted, fontSize: labelSize }]}>
-            ½kg
+        </Pressable>
+        <Pressable 
+          onPress={() => onSelectWeight?.('HALF_KG')}
+          style={[styles.kgRow, selectedWeight === 'HALF_KG' && { backgroundColor: c.gold + '22', borderRadius: 4, paddingHorizontal: 4, marginLeft: -4 }]}
+        >
+          <Text style={[styles.kgLabel, { color: selectedWeight === 'HALF_KG' ? c.gold : c.textMuted, fontSize: labelSize }]}>
+            ½KG
           </Text>
           <Text style={[styles.price, { color: c.gold, fontSize }]}>
             PKR {priceHalfKg.toLocaleString()}
           </Text>
-        </View>
+        </Pressable>
       </View>
     );
   }
