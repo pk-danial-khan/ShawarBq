@@ -6,44 +6,53 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // ─── Color Palettes ──────────────────────────────────────────────────────────
 
 // Primary Brand Colors from ShawarBQ Official Identity:
-// Golden Yellow (#FFB800 / #D97706 for text contrast) + "Order Now" Red (#DC2626) + Charcoal (#111827)
-export const lightColors = {
-  gold: '#D97706', // Rich appetizing ShawarBQ golden-amber with high contrast on white
-  brandYellow: '#FFB800', // Signature ShawarBQ golden yellow from the logo
-  black: '#111827',
+// Golden Yellow (#FFB800) from logo & poster + Charcoal (#0D0D0D)
+export const colors = {
+  gold: '#FFB800', // Signature golden yellow from ShawarBQ poster
+  black: '#0D0D0D',
   pureBlack: '#000000',
-  red: '#DC2626', // ShawarBQ "ORDER NOW" signature red
+  red: '#DC2626',
+  gray: '#7F7F7F',
+  white: '#FFFFFF',
+
+  // Dark palette
+  bg: '#0D0D0D',
+  cardBg: '#1A1A1A',
+  cardBorder: '#2A2A2A',
+  text: '#FFFFFF',
+  textSecondary: '#E0E0E0',
+  textMuted: '#9E9E9E',
+  inputBg: '#222222',
+  goldDim: '#D99B00',
+  redDark: '#8B0000',
+  chipActive: '#FFB800',
+  chipInactive: '#2A2A2A',
+  chipActiveText: '#000000',
+  chipInactiveText: '#9E9E9E',
+} as const;
+
+export const lightColors = {
+  gold: '#FFB800', // Signature golden yellow
+  black: '#F8F9FA',
+  pureBlack: '#000000',
+  red: '#DC2626',
   gray: '#6B7280',
   white: '#FFFFFF',
 
-  // Minimalist Light Palette
+  // Light palette
   bg: '#F8F9FA',
   cardBg: '#FFFFFF',
-  cardBorder: '#EEEEEE',
+  cardBorder: '#E5E7EB',
   text: '#111827',
-  textSecondary: '#4B5563',
-  textMuted: '#9CA3AF',
+  textSecondary: '#374151',
+  textMuted: '#6B7280',
   inputBg: '#F3F4F6',
-  goldDim: '#B45309',
-  redDark: '#B91C1C',
-  chipActive: '#FFB800', // Signature golden-yellow active category pill
-  chipInactive: '#F3F4F6',
-  chipActiveText: '#111827', // Crisp bold charcoal text on golden-yellow
+  goldDim: '#D99B00',
+  redDark: '#990000',
+  chipActive: '#FFB800',
+  chipInactive: '#E5E7EB',
+  chipActiveText: '#000000',
   chipInactiveText: '#4B5563',
-} as const;
-
-export const colors = {
-  ...lightColors,
-  // Dark mode fallback if user explicitly toggles
-  bg: '#121214',
-  cardBg: '#1C1C1E',
-  cardBorder: '#2C2C2E',
-  text: '#F9FAFB',
-  textSecondary: '#D1D5DB',
-  textMuted: '#9CA3AF',
-  inputBg: '#252528',
-  chipInactive: '#2C2C2E',
-  chipInactiveText: '#9CA3AF',
 } as const;
 
 export type ColorScheme = {

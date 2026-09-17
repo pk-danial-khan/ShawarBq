@@ -130,8 +130,8 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
           ]}
           hitSlop={8}
         >
-          <Ionicons name="add" size={16} color="#FFFFFF" />
-          <Text style={styles.addText}>ADD</Text>
+          <Ionicons name="add" size={16} color="#000000" />
+          <Text style={[styles.addText, { color: '#000000' }]}>ADD</Text>
         </Pressable>
       </View>
     </View>

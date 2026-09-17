@@ -179,16 +179,16 @@ export default function HomeScreen() {
           style={({ pressed }) => [
             styles.orderBtn,
             {
-              backgroundColor: pressed ? c.redDark : c.red,
+              backgroundColor: pressed ? c.goldDim : c.gold,
             },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Go to Menu to order now"
         >
-          <Text style={[styles.orderBtnText, { color: c.white }]}>
+          <Text style={[styles.orderBtnText, { color: '#000000' }]}>
             ORDER NOW
           </Text>
-          <Ionicons name="arrow-forward" size={18} color={c.white} style={{ marginLeft: 6 }} />
+          <Ionicons name="arrow-forward" size={18} color="#000000" style={{ marginLeft: 6 }} />
         </Pressable>
 
         {/* Track Order CTA */}

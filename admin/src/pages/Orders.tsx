@@ -27,11 +27,11 @@ type Order = {
 };
 
 const statusColors = {
-  pending: 'bg-amber-50 text-amber-800 border border-amber-200 font-medium',
-  preparing: 'bg-blue-50 text-blue-800 border border-blue-200 font-medium',
-  out_for_delivery: 'bg-purple-50 text-purple-800 border border-purple-200 font-medium',
-  delivered: 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium',
-  cancelled: 'bg-rose-50 text-rose-800 border border-rose-200 font-medium',
+  pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800',
+  preparing: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border-blue-200 dark:border-blue-800',
+  out_for_delivery: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800',
+  delivered: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200 border-green-200 dark:border-green-800',
+  cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200 border-red-200 dark:border-red-800',
 };
 
 const statusLabels = {
@@ -231,23 +231,23 @@ export default function Orders() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={clsx("px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border",
+              className={clsx("px-4 py-2 rounded-full text-sm font-medium transition-colors border",
                 filter === f
-                  ? "bg-red-600 text-white border-red-600"
-                  : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}
+                  ? "bg-amber-500 text-white border-amber-500"
+                  : "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700")}
             >
               {f}
             </button>
           ))}
         </div>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
           <input
             type="text"
             placeholder="Search by phone..."
             value={searchPhone}
             onChange={(e) => setSearchPhone(e.target.value)}
-            className="pl-9 pr-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg text-sm focus:ring-2 focus:ring-red-500 outline-none w-full md:w-64 transition-colors"
+            className="pl-10 pr-4 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 outline-none w-full md:w-64 transition-colors"
           />
         </div>
       </div>

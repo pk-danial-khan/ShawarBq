@@ -407,15 +407,15 @@ export default function CheckoutScreen() {
               disabled={placingOrder}
               style={({ pressed }) => [
                 styles.placeOrderBtn,
-                { backgroundColor: pressed ? c.redDark : c.red, opacity: placingOrder ? 0.6 : 1 },
+                { backgroundColor: pressed ? c.goldDim : c.gold, opacity: placingOrder ? 0.6 : 1 },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Place Order"
             >
               {placingOrder ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
+                <ActivityIndicator color="#000000" size="small" />
               ) : (
-                <Text style={styles.placeOrderText}>Place Order</Text>
+                <Text style={[styles.placeOrderText, { color: '#000000' }]}>Place Order</Text>
               )}
             </Pressable>
           </View>

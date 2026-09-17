@@ -34,34 +34,19 @@ export default function Layout() {
   ];
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-white border-r border-gray-200 w-64 shadow-sm">
-      <div className="p-6 border-b border-gray-100 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-neutral-950 border border-amber-500/40 flex items-center justify-center text-amber-400 font-black text-sm tracking-wider shadow-sm">
-          SB
-        </div>
-        <div>
-          <h2 className="text-base font-bold text-gray-900 leading-tight">ShawarBQ</h2>
-          <p className="text-[11px] text-amber-600 font-semibold tracking-wide">Beyond Basic Bite</p>
-        </div>
+    <div className="flex flex-col h-full bg-white dark:bg-neutral-800 border-r border-neutral-200 dark:border-neutral-700 w-64">
+      <div className="p-6 border-b border-neutral-200 dark:border-neutral-700">
+        <h2 className="text-xl font-bold text-neutral-800 dark:text-white">ShawarBQ Admin</h2>
       </div>
-      <nav className="flex-1 p-3 space-y-1">
+      <nav className="flex-1 p-4 space-y-2">
         {navItems.map((item) => {
           const active = location.pathname === item.path;
           return (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors relative ${
-                active
-                  ? 'bg-red-50 text-red-600 font-semibold'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium'
-              }`}
-            >
-              <item.icon size={18} className={active ? 'text-red-600' : 'text-gray-400'} />
+            <Link key={item.path} to={item.path} onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${active ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium' : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900'}`}>
+              <item.icon size={20} className={active ? 'text-amber-600 dark:text-amber-400' : 'text-neutral-400 dark:text-neutral-500'} />
               {item.label}
               {item.badge > 0 && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[20px] h-5 px-1.5 flex items-center justify-center bg-red-600 text-white text-[11px] font-bold rounded-full">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[20px] h-5 px-1.5 flex items-center justify-center bg-red-500 text-white text-[11px] font-bold rounded-full">
                   {item.badge}
                 </span>
               )}
@@ -69,12 +54,9 @@ export default function Layout() {
           );
         })}
       </nav>
-      <div className="p-3 border-t border-gray-100">
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-3 px-3.5 py-2.5 w-full text-left rounded-lg text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
-        >
-          <LogOut size={18} className="text-gray-400" />
+      <div className="p-4 border-t border-neutral-200 dark:border-neutral-700">
+        <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full text-left rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors">
+          <LogOut size={20} className="text-neutral-400 dark:text-neutral-500" />
           Logout
         </button>
       </div>
