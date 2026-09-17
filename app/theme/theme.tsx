@@ -5,28 +5,30 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ─── Color Palettes ──────────────────────────────────────────────────────────
 
-// Primary Brand Color: Appetizing ShawarBQ Crimson/Red (#E23744)
+// Primary Brand Colors from ShawarBQ Official Identity:
+// Golden Yellow (#FFB800 / #D97706 for text contrast) + "Order Now" Red (#DC2626) + Charcoal (#111827)
 export const lightColors = {
-  gold: '#E23744', // Appetizing brand red for primary accents & CTAs
+  gold: '#D97706', // Rich appetizing ShawarBQ golden-amber with high contrast on white
+  brandYellow: '#FFB800', // Signature ShawarBQ golden yellow from the logo
   black: '#111827',
   pureBlack: '#000000',
-  red: '#E23744',
+  red: '#DC2626', // ShawarBQ "ORDER NOW" signature red
   gray: '#6B7280',
   white: '#FFFFFF',
 
-  // Minimalist Foodpanda / KFC Light Palette
-  bg: '#F7F7F8',
+  // Minimalist Light Palette
+  bg: '#F8F9FA',
   cardBg: '#FFFFFF',
   cardBorder: '#EEEEEE',
   text: '#111827',
   textSecondary: '#4B5563',
   textMuted: '#9CA3AF',
   inputBg: '#F3F4F6',
-  goldDim: '#C81E2B',
+  goldDim: '#B45309',
   redDark: '#B91C1C',
-  chipActive: '#E23744',
+  chipActive: '#FFB800', // Signature golden-yellow active category pill
   chipInactive: '#F3F4F6',
-  chipActiveText: '#FFFFFF',
+  chipActiveText: '#111827', // Crisp bold charcoal text on golden-yellow
   chipInactiveText: '#4B5563',
 } as const;
 
@@ -46,6 +48,7 @@ export const colors = {
 
 export type ColorScheme = {
   gold: string;
+  brandYellow?: string;
   black: string;
   pureBlack: string;
   red: string;

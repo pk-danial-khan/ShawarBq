@@ -36,12 +36,12 @@ export default function Layout() {
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-white border-r border-gray-200 w-64 shadow-sm">
       <div className="p-6 border-b border-gray-100 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white font-bold text-sm">
+        <div className="w-9 h-9 rounded-xl bg-neutral-950 border border-amber-500/40 flex items-center justify-center text-amber-400 font-black text-sm tracking-wider shadow-sm">
           SB
         </div>
         <div>
           <h2 className="text-base font-bold text-gray-900 leading-tight">ShawarBQ</h2>
-          <p className="text-xs text-gray-400 font-medium">Store Management</p>
+          <p className="text-[11px] text-amber-600 font-semibold tracking-wide">Beyond Basic Bite</p>
         </div>
       </div>
       <nav className="flex-1 p-3 space-y-1">

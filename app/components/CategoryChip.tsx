@@ -27,7 +27,7 @@ export default function CategoryChip({
         styles.chip,
         {
           backgroundColor: active ? c.chipActive : c.chipInactive,
-          borderColor: active ? c.gold : c.cardBorder,
+          borderColor: active ? c.chipActive : c.cardBorder,
           opacity: pressed ? 0.8 : 1,
         },
       ]}
