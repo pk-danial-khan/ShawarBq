@@ -5,52 +5,43 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ─── Color Palettes ──────────────────────────────────────────────────────────
 
-export const colors = {
-  gold: '#FFC000',
-  black: '#0D0D0D',
-  pureBlack: '#000000',
-  red: '#C00000',
-  gray: '#7F7F7F',
-  white: '#FFFFFF',
-
-  // Extended dark palette
-  bg: '#0D0D0D',
-  cardBg: '#1A1A1A',
-  cardBorder: '#2A2A2A',
-  text: '#FFFFFF',
-  textSecondary: '#E0E0E0',
-  textMuted: '#9E9E9E',
-  inputBg: '#222222',
-  goldDim: '#B38900',
-  redDark: '#8B0000',
-  chipActive: '#FFC000',
-  chipInactive: '#2A2A2A',
-  chipActiveText: '#000000',
-  chipInactiveText: '#9E9E9E',
-} as const;
-
+// Primary Brand Color: Appetizing ShawarBQ Crimson/Red (#E23744)
 export const lightColors = {
-  gold: '#D97706', // Slightly deeper gold/amber for high contrast on light bg
-  black: '#F8F9FA',
+  gold: '#E23744', // Appetizing brand red for primary accents & CTAs
+  black: '#111827',
   pureBlack: '#000000',
-  red: '#C00000',
+  red: '#E23744',
   gray: '#6B7280',
   white: '#FFFFFF',
 
-  // Extended light palette
-  bg: '#F8F9FA',
+  // Minimalist Foodpanda / KFC Light Palette
+  bg: '#F7F7F8',
   cardBg: '#FFFFFF',
-  cardBorder: '#E5E7EB',
+  cardBorder: '#EEEEEE',
   text: '#111827',
-  textSecondary: '#374151',
-  textMuted: '#6B7280',
+  textSecondary: '#4B5563',
+  textMuted: '#9CA3AF',
   inputBg: '#F3F4F6',
-  goldDim: '#B45309',
-  redDark: '#990000',
-  chipActive: '#FFC000',
-  chipInactive: '#E5E7EB',
-  chipActiveText: '#000000',
+  goldDim: '#C81E2B',
+  redDark: '#B91C1C',
+  chipActive: '#E23744',
+  chipInactive: '#F3F4F6',
+  chipActiveText: '#FFFFFF',
   chipInactiveText: '#4B5563',
+} as const;
+
+export const colors = {
+  ...lightColors,
+  // Dark mode fallback if user explicitly toggles
+  bg: '#121214',
+  cardBg: '#1C1C1E',
+  cardBorder: '#2C2C2E',
+  text: '#F9FAFB',
+  textSecondary: '#D1D5DB',
+  textMuted: '#9CA3AF',
+  inputBg: '#252528',
+  chipInactive: '#2C2C2E',
+  chipInactiveText: '#9CA3AF',
 } as const;
 
 export type ColorScheme = {
@@ -93,8 +84,8 @@ interface ThemeContextValue {
 }
 
 export const ThemeContext = createContext<ThemeContextValue>({
-  theme: { colors, isDark: true },
-  themeMode: 'system',
+  theme: { colors: lightColors, isDark: false },
+  themeMode: 'light',
   setThemeMode: () => {},
 });
 
@@ -108,12 +99,12 @@ const STORAGE_KEY = '@shawarbq_theme_mode';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
 
   // Load persisted preference
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((saved) => {
-      if (saved === 'light' || saved === 'dark' || saved === 'system') {
+      if (saved === 'light' || saved === 'dark') {
         setThemeModeState(saved);
       }
     });
@@ -124,10 +115,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, mode);
   };
 
-  const isDark =
-    themeMode === 'dark' ||
-    (themeMode === 'system' && systemScheme === 'dark') ||
-    (themeMode === 'system' && systemScheme == null); // default dark
+  const isDark = themeMode === 'dark';
 
   const theme: Theme = {
     colors: isDark ? colors : lightColors,

@@ -67,46 +67,47 @@ export default function MenuScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: c.bg }]}>
       {/* Header */}
-      <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
+      <View style={[styles.header, { backgroundColor: c.cardBg, borderBottomColor: c.cardBorder }]}>
         <View style={styles.headerTitleRow}>
           <View>
-            <Text style={[styles.headerTitle, { color: c.text }]}>MENU</Text>
-            <Text style={[styles.headerSub, { color: c.gold }]}>
-              {categoryDisplay.toUpperCase()}
+            <Text style={[styles.headerTitle, { color: c.text }]}>Menu</Text>
+            <Text style={[styles.headerSub, { color: c.textMuted }]}>
+              {categoryDisplay}
             </Text>
           </View>
           <OrderTypePill />
         </View>
       </View>
 
-      {/* Category chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipList}
-        style={[styles.chipScroll, { borderBottomColor: c.cardBorder }]}
-      >
-        {CATEGORIES.map((cat) => (
-          <CategoryChip
-            key={cat}
-            label={cat}
-            active={selectedCategory === cat}
-            onPress={() => setSelectedCategory(cat)}
-          />
-        ))}
-      </ScrollView>
+      {/* Sticky Foodpanda-style category chips */}
+      <View style={[styles.stickyBar, { backgroundColor: c.cardBg, borderBottomColor: c.cardBorder }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipList}
+        >
+          {CATEGORIES.map((cat) => (
+            <CategoryChip
+              key={cat}
+              label={cat}
+              active={selectedCategory === cat}
+              onPress={() => setSelectedCategory(cat)}
+            />
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Item count */}
       <View style={styles.countRow}>
         <Text style={[styles.countText, { color: c.textMuted }]}>
-          {loading ? '...' : `${items.length} item${items.length !== 1 ? 's' : ''}`}
+          {loading ? 'Loading delicious items...' : `${items.length} item${items.length !== 1 ? 's' : ''} available`}
         </Text>
       </View>
 
       {/* Items list */}
       {loading ? (
         <View style={styles.loadingWrap}>
-          <ActivityIndicator color={c.gold} />
+          <ActivityIndicator color={c.gold} size="large" />
         </View>
       ) : (
         <FlatList
@@ -116,7 +117,7 @@ export default function MenuScreen() {
           numColumns={numColumns}
           columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
           renderItem={({ item }) => (
-            <View style={numColumns > 1 ? { flex: 1, marginHorizontal: 8 } : undefined}>
+            <View style={numColumns > 1 ? { flex: 1, marginHorizontal: 6 } : undefined}>
               <MenuItemCard item={item as any} category={selectedCategory} />
             </View>
           )}
@@ -133,9 +134,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 10,
     borderBottomWidth: 1,
   },
   headerTitleRow: {
@@ -144,47 +145,40 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerTitle: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 32,
-    letterSpacing: 4,
-  },
-  headerLogo: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 22,
+    letterSpacing: -0.3,
   },
   headerSub: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    letterSpacing: 2,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 13,
     marginTop: 2,
   },
-  chipScroll: {
+  stickyBar: {
     borderBottomWidth: 1,
-    flexGrow: 0,
+    paddingVertical: 6,
   },
   chipList: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     alignItems: 'center',
   },
   countRow: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 4,
+    paddingBottom: 6,
   },
   countText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 12,
   },
   list: {
     paddingHorizontal: 16,
     paddingTop: 8,
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
   columnWrapper: {
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
   },
   loadingWrap: {
     flex: 1,

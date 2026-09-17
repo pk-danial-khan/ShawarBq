@@ -149,7 +149,6 @@ export default function CheckoutScreen() {
         }
       } catch (e) {
         // Silently ignore push token errors - note: remote push delivery only works in Expo Go on iOS currently
-        console.log('Push token capture failed or unsupported:', e);
       }
 
       // 2. Generate document ID and order code
@@ -205,7 +204,7 @@ export default function CheckoutScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
+        <View style={[styles.header, { backgroundColor: c.cardBg, borderBottomColor: c.cardBorder }]}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.6 : 1 }]}
@@ -215,7 +214,7 @@ export default function CheckoutScreen() {
           >
             <Ionicons name="chevron-back" size={24} color={c.text} />
           </Pressable>
-          <Text style={[styles.headerTitle, { color: c.text }]}>CHECKOUT</Text>
+          <Text style={[styles.headerTitle, { color: c.text }]}>Checkout</Text>
           <View style={{ width: 32 }} />
         </View>
 
@@ -223,7 +222,7 @@ export default function CheckoutScreen() {
           
           {/* ── Contact Details ── */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeader, { color: c.gold }]}>CONTACT DETAILS</Text>
+            <Text style={[styles.sectionHeader, { color: c.text }]}>Contact Details</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
               <View style={[styles.inputWrap, { borderColor: errors.name ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 12 }]}>
                 <Ionicons name="person-outline" size={16} color={errors.name ? c.red : c.textMuted} style={{ marginRight: 8 }} />
@@ -251,8 +250,8 @@ export default function CheckoutScreen() {
 
           {/* ── Address (Delivery) or Pickup Location ── */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeader, { color: c.gold }]}>
-              {orderType === 'delivery' ? 'DELIVERY ADDRESS' : 'PICKUP LOCATION'}
+            <Text style={[styles.sectionHeader, { color: c.text }]}>
+              {orderType === 'delivery' ? 'Delivery Address' : 'Pickup Location'}
             </Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
               
@@ -261,14 +260,14 @@ export default function CheckoutScreen() {
                   <Ionicons name="location" size={32} color={c.gold} style={{ marginBottom: 8 }} />
                   <Text style={[styles.pickupText, { color: c.text }]}>{BRAND.name}</Text>
                   <Text style={[styles.pickupSub, { color: c.textMuted }]}>{BRAND.address}</Text>
-                  <View style={[styles.timeBadge, { backgroundColor: c.gold + '22' }]}>
+                  <View style={[styles.timeBadge, { backgroundColor: '#FEE2E2' }]}>
                     <Ionicons name="time-outline" size={16} color={c.gold} />
                     <Text style={[styles.timeText, { color: c.gold }]}>Ready in 20-30 min</Text>
                   </View>
                 </View>
               ) : (
                 <>
-                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 11, marginBottom: 6, marginTop: 4 }}>Delivery Zone</Text>
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 12, marginBottom: 6, marginTop: 4 }}>Delivery Zone</Text>
                   
                   <Pressable 
                     onPress={() => setShowZoneModal(true)}
@@ -292,7 +291,7 @@ export default function CheckoutScreen() {
                             key={idx}
                             style={[
                               { flexDirection: 'row', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: c.cardBorder },
-                              idx === selectedZoneIndex && { backgroundColor: c.gold + '20' }
+                              idx === selectedZoneIndex && { backgroundColor: '#FEE2E2' }
                             ]}
                             onPress={() => {
                               setSelectedZoneIndex(idx);
@@ -311,7 +310,7 @@ export default function CheckoutScreen() {
                     </Pressable>
                   </Modal>
                   
-                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 11, marginTop: 16, marginBottom: 6 }}>Detailed Address</Text>
+                  <Text style={{ fontFamily: 'Inter_500Medium', color: c.textMuted, fontSize: 12, marginTop: 16, marginBottom: 6 }}>Detailed Address</Text>
                   <View style={[styles.inputWrap, { borderColor: errors.address ? c.red : c.cardBorder, backgroundColor: c.inputBg }]}>
                     <TextInput
                       style={[styles.input, { color: c.text }]}
@@ -328,21 +327,23 @@ export default function CheckoutScreen() {
 
           {/* ── Payment Method ── */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeader, { color: c.gold }]}>PAYMENT METHOD</Text>
+            <Text style={[styles.sectionHeader, { color: c.text }]}>Payment Method</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder, flexDirection: 'row', alignItems: 'center' }]}>
-              <Ionicons name="cash-outline" size={24} color="#4CAF50" style={{ marginRight: 12 }} />
+              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#DCFCE7', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                <Ionicons name="cash-outline" size={20} color="#16A34A" />
+              </View>
               <Text style={[styles.paymentText, { color: c.text }]}>Cash on {orderType === 'pickup' ? 'Pickup' : 'Delivery'}</Text>
             </View>
           </View>
 
           {/* ── Notes ── */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeader, { color: c.gold }]}>NOTES (OPTIONAL)</Text>
+            <Text style={[styles.sectionHeader, { color: c.text }]}>Notes (Optional)</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
-              <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, minHeight: 80 }]}>
+              <View style={[styles.inputWrap, { borderColor: c.cardBorder, backgroundColor: c.inputBg, minHeight: 70 }]}>
                 <TextInput
                   style={[styles.input, { color: c.text, textAlignVertical: 'top' }]}
-                  placeholder="Any special requests..."
+                  placeholder="Any special requests or instructions..."
                   placeholderTextColor={c.textMuted}
                   value={notes}
                   onChangeText={setNotes}
@@ -354,11 +355,11 @@ export default function CheckoutScreen() {
 
           {/* ── Order Summary ── */}
           <View style={styles.section}>
-            <Text style={[styles.sectionHeader, { color: c.gold }]}>ORDER SUMMARY</Text>
+            <Text style={[styles.sectionHeader, { color: c.text }]}>Order Summary</Text>
             <View style={[styles.card, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
               {state.items.map((item, idx) => (
                 <View key={idx} style={styles.summaryItem}>
-                  <Text style={[styles.summaryItemQty, { color: c.text }]}>{item.quantity}x</Text>
+                  <Text style={[styles.summaryItemQty, { color: c.gold }]}>{item.quantity}x</Text>
                   <Text style={[styles.summaryItemName, { color: c.text }]} numberOfLines={1}>
                     {item.name}
                   </Text>
@@ -370,15 +371,15 @@ export default function CheckoutScreen() {
               <View style={[styles.divider, { backgroundColor: c.cardBorder }]} />
               {orderType === 'delivery' && (
                 <View style={[styles.summaryTotalRow, { marginBottom: 8 }]}>
-                  <Text style={[styles.summaryTotalLabel, { color: c.text, fontSize: 14, fontFamily: 'Inter_500Medium' }]}>Delivery Fee</Text>
-                  <Text style={[styles.summaryTotalValue, { color: c.text, fontSize: 16, fontFamily: 'Inter_600SemiBold' }]}>
+                  <Text style={[styles.summaryTotalLabel, { color: c.textSecondary, fontSize: 13 }]}>Delivery Fee</Text>
+                  <Text style={[styles.summaryTotalValue, { color: c.text, fontSize: 14 }]}>
                     PKR {ZONES[selectedZoneIndex].fee}
                   </Text>
                 </View>
               )}
               <View style={styles.summaryTotalRow}>
-                <Text style={[styles.summaryTotalLabel, { color: c.text }]}>Total</Text>
-                <Text style={[styles.summaryTotalValue, { color: c.gold }]}>
+                <Text style={[styles.summaryTotalLabel, { color: c.text, fontSize: 15, fontFamily: 'Inter_700Bold' }]}>Subtotal</Text>
+                <Text style={[styles.summaryTotalValue, { color: c.gold, fontSize: 18, fontFamily: 'Inter_700Bold' }]}>
                   PKR {(subtotal + (orderType === 'delivery' ? ZONES[selectedZoneIndex].fee : 0)).toLocaleString()}
                 </Text>
               </View>
@@ -387,29 +388,37 @@ export default function CheckoutScreen() {
 
         </ScrollView>
 
-        {/* Footer */}
+        {/* Modern Sticky Bottom Checkout Bar */}
         <View style={[styles.footer, { backgroundColor: c.cardBg, borderTopColor: c.cardBorder }]}>
           {!acceptingOrders && (
-            <Text style={{ textAlign: 'center', color: c.red, fontFamily: 'Inter_600SemiBold', marginBottom: 12 }}>
+            <Text style={{ textAlign: 'center', color: c.red, fontFamily: 'Inter_600SemiBold', marginBottom: 8, fontSize: 13 }}>
               Sorry, we are currently not accepting orders.
             </Text>
           )}
-          <Pressable
-            onPress={handlePlaceOrder}
-            disabled={placingOrder}
-            style={({ pressed }) => [
-              styles.placeOrderBtn,
-              { backgroundColor: pressed ? c.redDark : c.red, opacity: placingOrder ? 0.5 : 1 },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Place Order"
-          >
-            {placingOrder ? (
-              <ActivityIndicator color={c.white} size="small" />
-            ) : (
-              <Text style={[styles.placeOrderText, { color: c.white }]}>PLACE ORDER</Text>
-            )}
-          </Pressable>
+          <View style={styles.footerRow}>
+            <View>
+              <Text style={{ fontSize: 12, color: c.textMuted, fontFamily: 'Inter_500Medium' }}>Total to Pay</Text>
+              <Text style={{ fontSize: 20, color: c.text, fontFamily: 'Inter_700Bold' }}>
+                PKR {(subtotal + (orderType === 'delivery' ? ZONES[selectedZoneIndex].fee : 0)).toLocaleString()}
+              </Text>
+            </View>
+            <Pressable
+              onPress={handlePlaceOrder}
+              disabled={placingOrder}
+              style={({ pressed }) => [
+                styles.placeOrderBtn,
+                { backgroundColor: pressed ? c.redDark : c.red, opacity: placingOrder ? 0.6 : 1 },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Place Order"
+            >
+              {placingOrder ? (
+                <ActivityIndicator color="#FFFFFF" size="small" />
+              ) : (
+                <Text style={styles.placeOrderText}>Place Order</Text>
+              )}
+            </Pressable>
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -422,44 +431,42 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 12,
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
   headerTitle: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 24,
-    letterSpacing: 2,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 18,
     flex: 1,
     textAlign: 'center',
   },
   scroll: {
     padding: 16,
-    paddingBottom: 40,
-    gap: 24,
+    paddingBottom: 24,
+    gap: 18,
   },
-  section: { gap: 10 },
+  section: { gap: 8 },
   sectionHeader: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    letterSpacing: 2,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
   },
   card: {
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
-    padding: 16,
+    padding: 14,
   },
   pickupText: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 18,
+    fontSize: 16,
     marginBottom: 4,
   },
   pickupSub: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 14,
+    fontSize: 13,
     textAlign: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   timeBadge: {
     flexDirection: 'row',
@@ -471,29 +478,16 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 13,
+    fontSize: 12,
   },
   paymentText: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 16,
-  },
-  radioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderRadius: 10,
-    gap: 12,
-  },
-  radioText: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 14,
-    flex: 1,
-    lineHeight: 20,
+    fontSize: 15,
   },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
     minHeight: 44,
@@ -510,8 +504,8 @@ const styles = StyleSheet.create({
   },
   summaryItemQty: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 14,
-    width: 32,
+    fontSize: 13,
+    width: 28,
   },
   summaryItemName: {
     fontFamily: 'Inter_500Medium',
@@ -524,7 +518,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    marginVertical: 12,
+    marginVertical: 10,
   },
   summaryTotalRow: {
     flexDirection: 'row',
@@ -532,28 +526,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryTotalLabel: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 16,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 14,
   },
   summaryTotalValue: {
-    fontFamily: 'BebasNeue_400Regular',
-    fontSize: 24,
-    letterSpacing: 1,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
   },
   footer: {
-    padding: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderTopWidth: 1,
   },
-  placeOrderBtn: {
+  footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  placeOrderBtn: {
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 50,
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 10,
   },
   placeOrderText: {
+    color: '#FFFFFF',
     fontFamily: 'Inter_700Bold',
-    fontSize: 16,
-    letterSpacing: 2,
+    fontSize: 15,
   },
 });

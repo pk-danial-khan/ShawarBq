@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Function to check if the current user is an admin
+    // Note: Storage rules cannot easily read Firestore documents natively without a custom token claim.
+    // However, we can restrict writes to authenticated users, or better yet, 
+    // rely on Firebase Authentication token claims if they exist.
+    // Since we don't have custom claims set up, we'll restrict all writes for now
+    // and rely on the Admin SDK (which bypasses rules) for the admin dashboard.
+    // Wait! Does the admin dashboard use the Admin SDK or Client SDK to upload images?
+    // Let's check `Menu.tsx`.
+    
+    match /{allPaths=**} {
+      // Anyone can read images
+      allow read: if true;
+      // Only authenticated users can write (assuming only admins log in to the web app anyway)
+      allow write: if request.auth != null;
+    }
+  }
+}

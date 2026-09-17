@@ -281,7 +281,7 @@ export default function Menu() {
         </div>
         <button
           onClick={() => openModal()}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-colors shadow-sm self-start sm:self-auto"
+          className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold text-sm transition-colors shadow-sm self-start sm:self-auto"
         >
           <Plus size={18} /> Add Item
         </button>
@@ -289,13 +289,13 @@ export default function Menu() {
 
       {/* Search */}
       <div className="mb-6 relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
         <input
           type="text"
           placeholder="Search menu items..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 pr-4 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 outline-none w-full max-w-md transition-colors"
+          className="pl-9 pr-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg text-sm focus:ring-2 focus:ring-red-500 outline-none w-full max-w-md transition-colors"
         />
       </div>
 
@@ -347,7 +347,7 @@ export default function Menu() {
                               {item.name}
                             </span>
                             {item.isPopular && (
-                              <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full border border-amber-200 dark:border-amber-800 shrink-0">
+                              <span className="text-[10px] uppercase font-bold px-2 py-0.5 bg-red-50 text-red-700 rounded-full border border-red-200 shrink-0">
                                 Popular
                               </span>
                             )}
@@ -416,7 +416,7 @@ export default function Menu() {
                   <div className="flex items-center gap-4">
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-24 h-24 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-600 overflow-hidden bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-center cursor-pointer hover:border-amber-500 transition-colors"
+                      className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 overflow-hidden bg-gray-50 flex items-center justify-center cursor-pointer hover:border-red-500 transition-colors"
                     >
                       {imagePreview ? (
                         <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
@@ -456,7 +456,7 @@ export default function Menu() {
                 <div className="p-4 bg-neutral-50 dark:bg-neutral-900/30 rounded-xl border border-neutral-200 dark:border-neutral-700">
                   <div className="flex items-center justify-between mb-4">
                     <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Pricing</label>
-                    <button type="button" onClick={() => setIsWeightPriced(!isWeightPriced)} className="text-sm text-amber-600 dark:text-amber-400 font-medium">
+                    <button type="button" onClick={() => setIsWeightPriced(!isWeightPriced)} className="text-sm text-red-600 font-semibold hover:underline">
                       Switch to {isWeightPriced ? 'Fixed Price' : 'Weight Based'}
                     </button>
                   </div>

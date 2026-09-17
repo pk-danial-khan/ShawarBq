@@ -31,7 +31,7 @@ export interface Order {
   address: string;
   phone: string;
   notes?: string;
-  status: 'pending' | 'preparing' | 'out_for_delivery' | 'delivered';
+  status: 'pending' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
   orderType?: 'pickup' | 'delivery';
   createdAt: any;
 }

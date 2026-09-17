@@ -94,16 +94,9 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
         },
       ]}
     >
-      {/* Food Thumbnail */}
-      <Image
-        source={{ uri: imageUrl }}
-        style={styles.image}
-        resizeMode="cover"
-      />
-
-      {/* Info: name, description, price */}
+      {/* Left Info: Name, description, price */}
       <View style={styles.info}>
-        <Text style={[styles.name, { color: c.text }]} numberOfLines={1}>
+        <Text style={[styles.name, { color: c.text }]} numberOfLines={2}>
           {item.name}
         </Text>
         {item.description ? (
@@ -113,25 +106,34 @@ export default function MenuItemCard({ item, category }: MenuItemCardProps) {
         ) : null}
         <View style={styles.priceRow}>
           {isWeight ? (
-            <PriceTag priceKg={item.priceKg} priceHalfKg={item.priceHalfKg} size="sm" />
+            <PriceTag priceKg={item.priceKg} priceHalfKg={item.priceHalfKg} size="md" />
           ) : (
-            <PriceTag price={item.price} size="sm" />
+            <PriceTag price={item.price} size="md" />
           )}
         </View>
       </View>
 
-      {/* Add button */}
-      <Pressable
-        onPress={handleAdd}
-        style={({ pressed }) => [
-          styles.addBtn,
-          {
-            backgroundColor: pressed ? c.goldDim : c.gold,
-          },
-        ]}
-      >
-        <Ionicons name="add" size={20} color={c.chipActiveText} />
-      </Pressable>
+      {/* Right: Food Image with overlaid/adjacent + ADD button */}
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: imageUrl }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+        <Pressable
+          onPress={handleAdd}
+          style={({ pressed }) => [
+            styles.addPill,
+            {
+              backgroundColor: pressed ? c.goldDim : c.gold,
+            },
+          ]}
+          hitSlop={8}
+        >
+          <Ionicons name="add" size={16} color="#FFFFFF" />
+          <Text style={styles.addText}>ADD</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -140,27 +142,21 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    justifyContent: 'space-between',
+    borderRadius: 12,
     borderWidth: 1,
     marginBottom: 12,
-    padding: 12,
+    padding: 14,
     gap: 12,
-  },
-  image: {
-    width: 82,
-    height: 82,
-    aspectRatio: 1,
-    borderRadius: 12,
-    backgroundColor: '#1E1E1E',
   },
   info: {
     flex: 1,
-    gap: 4,
+    gap: 6,
   },
   name: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 15,
-    letterSpacing: 0.1,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 16,
+    lineHeight: 21,
   },
   desc: {
     fontFamily: 'Inter_400Regular',
@@ -169,14 +165,38 @@ const styles = StyleSheet.create({
   },
   priceRow: {
     flexDirection: 'row',
-    marginTop: 2,
+    marginTop: 4,
   },
-  addBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  imageContainer: {
+    position: 'relative',
+    alignItems: 'center',
+  },
+  image: {
+    width: 92,
+    height: 92,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+  },
+  addPill: {
+    position: 'absolute',
+    bottom: -6,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 3,
+    gap: 2,
+  },
+  addText: {
+    color: '#FFFFFF',
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11,
+    letterSpacing: 0.5,
   },
 });
