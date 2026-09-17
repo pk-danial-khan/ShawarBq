@@ -130,7 +130,7 @@ export default React.memo(function MenuItemCard({ item, category }: MenuItemCard
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {
