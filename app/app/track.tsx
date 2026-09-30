@@ -51,9 +51,9 @@ export default function TrackOrderScreen() {
         collection(db, 'orders'),
         where('orderCode', '==', orderCode.trim().toUpperCase())
       );
-      
+
       const snap = await getDocs(q);
-      
+
       if (snap.empty) {
         setError('No order found with these details. Please check and try again.');
       } else {
@@ -76,55 +76,55 @@ export default function TrackOrderScreen() {
       >
         <View style={[styles.header, { borderBottomColor: c.cardBorder }]}>
           <Pressable onPress={() => router.back()} style={styles.backBtn} hitSlop={12}>
-            <Ionicons name="chevron-back" size={24} color={c.text} />
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: c.text }]}>TRACK ORDER</Text>
-          <View style={{ width: 32 }} />
+          <Ionicons name="chevron-back" size={24} color={c.text} />
+        </Pressable>
+        <Text style={[styles.headerTitle, { color: c.text }]}>TRACK ORDER</Text>
+        <View style={{ width: 32 }} />
+      </View>
+
+      <View style={styles.content}>
+        <View style={{ alignItems: 'center', marginBottom: 32 }}>
+          <Ionicons name="search" size={48} color={c.gold} style={{ marginBottom: 16 }} />
+          <Text style={[styles.title, { color: c.text }]}>Find Your Order</Text>
+          <Text style={[styles.subtitle, { color: c.textMuted }]}>
+            Enter your 6-character order code.
+          </Text>
         </View>
 
-        <View style={styles.content}>
-          <View style={{ alignItems: 'center', marginBottom: 32 }}>
-            <Ionicons name="search" size={48} color={c.gold} style={{ marginBottom: 16 }} />
-            <Text style={[styles.title, { color: c.text }]}>Find Your Order</Text>
-            <Text style={[styles.subtitle, { color: c.textMuted }]}>
-              Enter your 6-character order code.
-            </Text>
-          </View>
+        <View style={[styles.inputWrap, { borderColor: errors.orderCode ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
+          <Ionicons name="barcode-outline" size={20} color={errors.orderCode ? c.red : c.textMuted} style={{ marginRight: 12 }} />
+          <TextInput
+            style={[styles.input, { color: c.text }]}
+            placeholder={errors.orderCode ? "Order Code is required" : "Order Code (e.g. A1B2C3)"}
+            placeholderTextColor={errors.orderCode ? c.red : c.textMuted}
+            value={orderCode}
+            onChangeText={(val) => { setOrderCode(val); if (errors.orderCode) setErrors({ ...errors, orderCode: false }); setError(''); }}
+            autoCapitalize="characters"
+            maxLength={6}
+          />
+        </View>
 
-          <View style={[styles.inputWrap, { borderColor: errors.orderCode ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
-            <Ionicons name="barcode-outline" size={20} color={errors.orderCode ? c.red : c.textMuted} style={{ marginRight: 12 }} />
-            <TextInput
-              style={[styles.input, { color: c.text }]}
-              placeholder={errors.orderCode ? "Order Code is required" : "Order Code (e.g. A1B2C3)"}
-              placeholderTextColor={errors.orderCode ? c.red : c.textMuted}
-              value={orderCode}
-              onChangeText={(val) => { setOrderCode(val); if(errors.orderCode) setErrors({...errors, orderCode: false}); setError(''); }}
-              autoCapitalize="characters"
-              maxLength={6}
-            />
-          </View>
+        {!!error && (
+          <Text style={[styles.errorText, { color: c.red }]}>{error}</Text>
+        )}
 
-          {!!error && (
-            <Text style={[styles.errorText, { color: c.red }]}>{error}</Text>
+        <Pressable
+          onPress={handleTrack}
+          disabled={loading}
+          style={({ pressed }) => [
+            styles.trackBtn,
+            { backgroundColor: pressed ? c.goldDim : c.gold, opacity: loading ? 0.8 : 1 },
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator color={c.chipActiveText} size="small" />
+          ) : (
+            <Text style={[styles.trackBtnText, { color: c.chipActiveText }]}>TRACK NOW</Text>
           )}
-
-          <Pressable
-            onPress={handleTrack}
-            disabled={loading}
-            style={({ pressed }) => [
-              styles.trackBtn,
-              { backgroundColor: pressed ? c.goldDim : c.gold, opacity: loading ? 0.8 : 1 },
-            ]}
-          >
-            {loading ? (
-              <ActivityIndicator color={c.chipActiveText} size="small" />
-            ) : (
-              <Text style={[styles.trackBtnText, { color: c.chipActiveText }]}>TRACK NOW</Text>
-            )}
-          </Pressable>
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+    </SafeAreaView >
   );
 }
 

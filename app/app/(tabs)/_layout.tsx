@@ -36,7 +36,7 @@ export default function TabLayout() {
   React.useEffect(() => {
     if (!isLoading && !authLoading && !hasShownOnLoad) {
       if (!user || orderType === null) {
-        setPickerVisible(true);
+        setTimeout(() => setPickerVisible(true), 1250);
       }
       setHasShownOnLoad(true);
     }

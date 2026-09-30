@@ -8,6 +8,7 @@ import {
   Pressable,
   Alert,
   Image,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -112,14 +113,20 @@ export default function CartScreen() {
   };
 
   const handleClear = () => {
-    Alert.alert(
-      'Clear Cart',
-      'Remove all items from your cart?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Clear', style: 'destructive', onPress: () => dispatch({ type: 'CLEAR' }) },
-      ]
-    );
+    if (Platform.OS === 'web') {
+      if (window.confirm('Remove all items from your cart?')) {
+        dispatch({ type: 'CLEAR' });
+      }
+    } else {
+      Alert.alert(
+        'Clear Cart',
+        'Remove all items from your cart?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Clear', style: 'destructive', onPress: () => dispatch({ type: 'CLEAR' }) },
+        ]
+      );
+    }
   };
 
   if (state.items.length === 0) {

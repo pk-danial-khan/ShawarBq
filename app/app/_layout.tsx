@@ -1,4 +1,5 @@
 // app/_layout.tsx
+import Toast, { BaseToast } from 'react-native-toast-message';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
@@ -58,6 +59,8 @@ function RootLayoutNav() {
 }
 
 function MainApp() {
+  const { theme } = useTheme();
+  const c = theme.colors;
   const { loading: authLoading } = useAuth();
   const [firestoreReady, setFirestoreReady] = useState(false);
   const [splashVisible, setSplashVisible] = useState(true);
@@ -108,6 +111,22 @@ function MainApp() {
           <BrandedSplashScreen />
         </Animated.View>
       )}
+      <Toast 
+        config={{
+          success: (props) => (
+            <BaseToast
+              {...props}
+              style={{ borderLeftColor: c.gold, backgroundColor: c.cardBg }}
+              contentContainerStyle={{ paddingHorizontal: 15 }}
+              text1Style={{
+                fontSize: 15,
+                fontFamily: 'Inter_600SemiBold',
+                color: c.text
+              }}
+            />
+          )
+        }}
+      />
     </View>
   );
 }

@@ -33,12 +33,11 @@ export default function OrderTypePicker({ visible, onClose, forceSelection = fal
         <View style={[styles.sheet, { backgroundColor: c.cardBg, borderColor: c.cardBorder }]}>
           
           {!forceSelection && (
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={12}>
+            <Pressable onPress={onClose} style={[styles.closeBtn, Platform.OS === 'web' ? { outlineStyle: 'none' } as any : null]} hitSlop={12}>
               <Ionicons name="close" size={24} color={c.text} />
             </Pressable>
           )}
-
-          <Text style={[styles.title, { color: c.text }]}>How would you like your order?</Text>
+          <Text style={[styles.title, { color: c.text }]}>How would you like to order?</Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>
             You can change this later from the top menu.
           </Text>
@@ -104,11 +103,12 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     padding: 24,
+    paddingTop: 40,
   },
   closeBtn: {
     position: 'absolute',
-    top: 16,
-    right: 16,
+    top: 12,
+    right: 12,
     zIndex: 10,
     padding: 4,
   },

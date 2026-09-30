@@ -25,6 +25,7 @@ import { getItemImage, isWeightPriced } from '@/constants/menu';
 import PriceTag from '@/components/PriceTag';
 import OrderTypePill from '@/components/OrderTypePill';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
 const { width } = Dimensions.get('window');
 
@@ -50,24 +51,33 @@ const PopularCard = React.memo(function PopularCard({ item }: PopularCardProps) 
   const { dispatch } = useCart();
   const c = theme.colors;
 
+  const [selectedWeight, setSelectedWeight] = useState<'1KG' | 'HALF_KG'>('1KG');
+
   const isWeight = item.priceKg !== undefined && item.priceHalfKg !== undefined;
   const imageUrl = getItemImage(item, item.category);
-  const unitPrice = isWeight ? item.priceKg! : item.price!;
+  const unitPrice = isWeight ? (selectedWeight === '1KG' ? item.priceKg! : item.priceHalfKg!) : item.price!;
   const priceLabel = isWeight
-    ? `PKR ${item.priceKg!.toLocaleString()}/kg`
+    ? `PKR ${(selectedWeight === '1KG' ? item.priceKg! : item.priceHalfKg!).toLocaleString()}/${selectedWeight === '1KG' ? 'kg' : '½kg'}`
     : `PKR ${item.price!.toLocaleString()}`;
 
   const handleAdd = () => {
     dispatch({
       type: 'ADD_ITEM',
       payload: {
-        id: item.id,
-        name: item.name,
+        id: isWeight ? `${item.id}__${selectedWeight}` : item.id,
+        name: isWeight ? `${item.name} (${selectedWeight === '1KG' ? '1KG' : '½KG'})` : item.name,
         category: item.category,
         price: unitPrice,
         priceLabel,
         image: imageUrl,
       },
+    });
+    Toast.show({
+      type: 'success',
+      text1: 'Added to Cart',
+      position: 'bottom',
+      bottomOffset: 90,
+      visibilityTime: 1500,
     });
   };
 
@@ -91,7 +101,13 @@ const PopularCard = React.memo(function PopularCard({ item }: PopularCardProps) 
         </Text>
         <View style={styles.popularBottom}>
           {isWeight ? (
-            <PriceTag priceKg={item.priceKg!} priceHalfKg={item.priceHalfKg!} size="sm" />
+            <PriceTag 
+              priceKg={item.priceKg!} 
+              priceHalfKg={item.priceHalfKg!} 
+              size="sm" 
+              selectedWeight={selectedWeight}
+              onSelectWeight={setSelectedWeight}
+            />
           ) : (
             <PriceTag price={item.price!} size="sm" />
           )}

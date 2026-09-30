@@ -6,6 +6,7 @@ import { useTheme } from '@/theme/theme';
 import { useCart } from '@/context/CartContext';
 import { MenuItem, getItemImage, isWeightPriced } from '@/constants/menu';
 import PriceTag from './PriceTag';
+import Toast from 'react-native-toast-message';
 
 interface MenuItemCardProps {
   item: MenuItem;
@@ -69,6 +70,14 @@ export default React.memo(function MenuItemCard({ item, category }: MenuItemCard
         },
       });
     }
+    
+    Toast.show({
+      type: 'success',
+      text1: 'Added to Cart',
+      position: 'bottom',
+      bottomOffset: 90,
+      visibilityTime: 1500,
+    });
   };
 
   return (

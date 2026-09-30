@@ -31,7 +31,7 @@ export default function PriceTag({
       <View style={styles.kgContainer}>
         <Pressable 
           onPress={() => onSelectWeight?.('1KG')}
-          style={[styles.kgRow, selectedWeight === '1KG' && { backgroundColor: c.gold + '22', borderRadius: 4, paddingHorizontal: 4, marginLeft: -4 }]}
+          style={[styles.kgRow, selectedWeight === '1KG' && { backgroundColor: 'transparent', borderLeftColor: c.gold }]}
         >
           <Text style={[styles.kgLabel, { color: selectedWeight === '1KG' ? c.gold : c.textMuted, fontSize: labelSize }]}>
             1KG
@@ -42,7 +42,7 @@ export default function PriceTag({
         </Pressable>
         <Pressable 
           onPress={() => onSelectWeight?.('HALF_KG')}
-          style={[styles.kgRow, selectedWeight === 'HALF_KG' && { backgroundColor: c.gold + '22', borderRadius: 4, paddingHorizontal: 4, marginLeft: -4 }]}
+          style={[styles.kgRow, selectedWeight === 'HALF_KG' && { backgroundColor: 'transparent', borderLeftColor: c.gold }]}
         >
           <Text style={[styles.kgLabel, { color: selectedWeight === 'HALF_KG' ? c.gold : c.textMuted, fontSize: labelSize }]}>
             ½KG
@@ -74,6 +74,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingVertical: 2,
+    paddingRight: 6,
+    paddingLeft: 6,
+    borderLeftWidth: 2,
+    borderLeftColor: 'transparent',
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 4,
+    marginLeft: -8,
   },
   kgLabel: {
     fontWeight: '600',
