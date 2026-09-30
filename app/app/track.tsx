@@ -23,21 +23,16 @@ export default function TrackOrderScreen() {
   const router = useRouter();
 
   const [orderCode, setOrderCode] = useState('');
-  const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [errors, setErrors] = useState({ orderCode: false, phone: false });
+  const [errors, setErrors] = useState({ orderCode: false });
 
   const handleTrack = async () => {
-    const newErrors = { orderCode: false, phone: false };
+    const newErrors = { orderCode: false };
     let hasError = false;
 
     if (!orderCode.trim()) {
       newErrors.orderCode = true;
-      hasError = true;
-    }
-    if (!phone.trim()) {
-      newErrors.phone = true;
       hasError = true;
     }
 
@@ -54,8 +49,7 @@ export default function TrackOrderScreen() {
     try {
       const q = query(
         collection(db, 'orders'),
-        where('orderCode', '==', orderCode.trim().toUpperCase()),
-        where('phone', '==', phone.trim())
+        where('orderCode', '==', orderCode.trim().toUpperCase())
       );
       
       const snap = await getDocs(q);
@@ -93,11 +87,11 @@ export default function TrackOrderScreen() {
             <Ionicons name="search" size={48} color={c.gold} style={{ marginBottom: 16 }} />
             <Text style={[styles.title, { color: c.text }]}>Find Your Order</Text>
             <Text style={[styles.subtitle, { color: c.textMuted }]}>
-              Enter your 6-character order code and the phone number used at checkout.
+              Enter your 6-character order code.
             </Text>
           </View>
 
-          <View style={[styles.inputWrap, { borderColor: errors.orderCode ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 16 }]}>
+          <View style={[styles.inputWrap, { borderColor: errors.orderCode ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
             <Ionicons name="barcode-outline" size={20} color={errors.orderCode ? c.red : c.textMuted} style={{ marginRight: 12 }} />
             <TextInput
               style={[styles.input, { color: c.text }]}
@@ -107,18 +101,6 @@ export default function TrackOrderScreen() {
               onChangeText={(val) => { setOrderCode(val); if(errors.orderCode) setErrors({...errors, orderCode: false}); setError(''); }}
               autoCapitalize="characters"
               maxLength={6}
-            />
-          </View>
-
-          <View style={[styles.inputWrap, { borderColor: errors.phone ? c.red : c.cardBorder, backgroundColor: c.inputBg, marginBottom: 24 }]}>
-            <Ionicons name="call-outline" size={20} color={errors.phone ? c.red : c.textMuted} style={{ marginRight: 12 }} />
-            <TextInput
-              style={[styles.input, { color: c.text }]}
-              placeholder={errors.phone ? "Phone Number is required" : "Phone Number"}
-              placeholderTextColor={errors.phone ? c.red : c.textMuted}
-              value={phone}
-              onChangeText={(val) => { setPhone(val); if(errors.phone) setErrors({...errors, phone: false}); setError(''); }}
-              keyboardType="phone-pad"
             />
           </View>
 

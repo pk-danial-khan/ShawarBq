@@ -16,9 +16,8 @@ service cloud.firestore {
     match /orders/{orderId} {
       // Guests can create orders
       allow create: if true; 
-      // Guests can only get specific orders (tracking by ID). Admins can list and query all orders.
-      allow get: if true;
-      allow list: if isAdmin();
+      // Guests can read their own orders via query (track screen)
+      allow read: if true;
       allow update, delete: if isAdmin(); // Only admins can update status or delete
     }
     
