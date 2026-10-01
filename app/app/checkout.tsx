@@ -166,7 +166,7 @@ export default function CheckoutScreen() {
       const orderPayload = {
         orderType: orderType,
         items: state.items.map(i => ({ 
-          id: i.id, 
+          id: i.dbId || i.id, // Fallback to i.id for backward compatibility with old carts
           name: i.name, 
           qty: i.quantity,
           weight: i.weight || null 

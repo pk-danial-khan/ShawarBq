@@ -37,6 +37,7 @@ export default React.memo(function MenuItemCard({ item, category }: MenuItemCard
           type: 'ADD_ITEM',
           payload: {
             id: `${itemId}__1KG`,
+            dbId: (item as any).id,
             name: `${item.name} (1KG)`,
             category,
             price: item.priceKg!,
@@ -49,6 +50,7 @@ export default React.memo(function MenuItemCard({ item, category }: MenuItemCard
           type: 'ADD_ITEM',
           payload: {
             id: `${itemId}__HALF_KG`,
+            dbId: (item as any).id,
             name: `${item.name} (1/2KG)`,
             category,
             price: item.priceHalfKg!,
@@ -62,6 +64,7 @@ export default React.memo(function MenuItemCard({ item, category }: MenuItemCard
         type: 'ADD_ITEM',
         payload: {
           id: itemId,
+          dbId: (item as any).id,
           name: item.name,
           category,
           price: unitPrice,
