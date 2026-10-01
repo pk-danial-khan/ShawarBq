@@ -7,6 +7,7 @@ import {
   FlatList,
   Pressable,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -34,6 +35,7 @@ export interface Order {
   status: 'pending' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
   orderType?: 'pickup' | 'delivery';
   createdAt: any;
+  cancelReason?: string;
 }
 
 export default function OrdersScreen() {
@@ -168,7 +170,16 @@ export default function OrdersScreen() {
             const itemCount = item.items.reduce((acc, curr) => acc + curr.qty, 0);
             return (
               <Pressable
-                onPress={() => router.push(`/order/${item.id}` as any)}
+                onPress={() => {
+                  if (item.status === 'cancelled') {
+                    Alert.alert(
+                      'Order Cancelled',
+                      item.cancelReason ? `Reason: ${item.cancelReason}` : 'Your order was cancelled by the store.'
+                    );
+                  } else {
+                    router.push(`/order/${item.id}` as any);
+                  }
+                }}
                 style={({ pressed }) => [
                   styles.orderCard,
                   { backgroundColor: c.cardBg, borderColor: c.cardBorder, opacity: pressed ? 0.85 : 1 },

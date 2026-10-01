@@ -126,6 +126,7 @@ exports.trackOrder = functions.https.onCall(async (data, context) => {
     deliveryFee: order.deliveryFee,
     items: order.items,
     orderType: order.orderType,
-    createdAt: order.createdAt
+    createdAt: order.createdAt,
+    cancelReason: order.cancelReason || null
   };
 });

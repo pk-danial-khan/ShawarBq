@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -50,9 +51,16 @@ export default function TrackOrderScreen() {
     try {
       const trackOrder = httpsCallable(functions, 'trackOrder');
       const result = await trackOrder({ orderCode: orderCode.trim().toUpperCase() });
-      const data = result.data as { orderId: string };
+      const data = result.data as { orderId: string, status: string, cancelReason?: string };
       
-      router.push(`/order/${data.orderId}`);
+      if (data.status === 'cancelled') {
+        Alert.alert(
+          'Order Cancelled',
+          data.cancelReason ? `Reason: ${data.cancelReason}` : 'Your order was cancelled by the store.'
+        );
+      } else {
+        router.push(`/order/${data.orderId}`);
+      }
     } catch (err: any) {
       console.error('Failed to track order:', err);
       if (err.code === 'functions/not-found') {

@@ -1,0 +1,39 @@
+[debug] [2026-10-01T19:14:52.125Z] ----------------------------------------------------------------------
+[debug] [2026-10-01T19:14:52.130Z] Command:       /Users/danialkhan/.nvm/versions/node/v20.19.4/bin/node /Users/danialkhan/.npm/_npx/7750544ccf494d8b/node_modules/.bin/firebase deploy --only functions,firestore:rules
+[debug] [2026-10-01T19:14:52.131Z] CLI Version:   15.32.1
+[debug] [2026-10-01T19:14:52.131Z] Platform:      darwin
+[debug] [2026-10-01T19:14:52.131Z] Node Version:  v20.19.4
+[debug] [2026-10-01T19:14:52.132Z] Detected Agent: antigravity
+[debug] [2026-10-01T19:14:52.132Z] Time:          Fri Oct 02 2026 00:14:52 GMT+0500 (Pakistan Standard Time)
+[debug] [2026-10-01T19:14:52.132Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-10-01T19:14:54.531Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-10-01T19:14:54.532Z] > authorizing via signed-in user (danialkhan3349@gmail.com)
+[debug] [2026-10-01T19:14:54.532Z] [iam] checking project shawarbq-b2246 for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]
+[debug] [2026-10-01T19:14:54.534Z] Checked if tokens are valid: false, expires at: 1790823690163
+[debug] [2026-10-01T19:14:54.534Z] Checked if tokens are valid: false, expires at: 1790823690163
+[debug] [2026-10-01T19:14:54.534Z] > refreshing access token with scopes: []
+[debug] [2026-10-01T19:14:54.540Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-10-01T19:14:54.540Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-10-01T19:14:55.080Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2026-10-01T19:14:55.080Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-10-01T19:14:55.127Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/shawarbq-b2246:testIamPermissions [none]
+[debug] [2026-10-01T19:14:55.127Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/shawarbq-b2246:testIamPermissions  x-goog-user-project=shawarbq-b2246
+[debug] [2026-10-01T19:14:55.127Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/shawarbq-b2246:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+[debug] [2026-10-01T19:14:56.872Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/shawarbq-b2246:testIamPermissions 200
+[debug] [2026-10-01T19:14:56.872Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/shawarbq-b2246:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+[debug] [2026-10-01T19:14:56.873Z] Checked if tokens are valid: true, expires at: 1790885694080
+[debug] [2026-10-01T19:14:56.873Z] Checked if tokens are valid: true, expires at: 1790885694080
+[debug] [2026-10-01T19:14:56.873Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/shawarbq-b2246/serviceAccounts/shawarbq-b2246@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2026-10-01T19:14:56.873Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/shawarbq-b2246/serviceAccounts/shawarbq-b2246@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2026-10-01T19:14:58.614Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/shawarbq-b2246/serviceAccounts/shawarbq-b2246@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2026-10-01T19:14:58.615Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/shawarbq-b2246/serviceAccounts/shawarbq-b2246@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[info] 
+[info] === Deploying to 'shawarbq-b2246'...
+[info] 
+[info] i  deploying firestore, functions 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[debug] [2026-10-01T19:14:58.622Z] Checked if tokens are valid: true, expires at: 1790885694080
+[debug] [2026-10-01T19:14:58.622Z] Checked if tokens are valid: true, expires at: 1790885694080
+[debug] [2026-10-01T19:14:58.622Z] >>> [apiv2][query] GET https://firestore.googleapis.com/v1/projects/shawarbq-b2246/databases/(default) [none]

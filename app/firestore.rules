@@ -29,9 +29,13 @@ service cloud.firestore {
       // Order creation is now handled securely by Cloud Functions
       allow create: if false;
       
-      // Orders can only be read by the person who placed them (authenticated users) or admins.
-      // Guest tracking is now handled securely by Cloud Functions.
-      allow read: if isAdmin()
+      // Allow single document reads if the exact document ID is known (for guests who get the ID from Cloud Functions).
+      // Document IDs are 20-character cryptographically secure random strings.
+      allow get: if true;
+
+      // Prevent listing orders (downloading the whole database).
+      // Orders can only be listed by the person who placed them (authenticated users) or admins.
+      allow list: if isAdmin()
                   || (resource.data.userId != null && request.auth != null && resource.data.userId == request.auth.uid);
       
       // Only admins can update or delete orders
