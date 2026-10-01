@@ -7,7 +7,11 @@ exports.notifyNewOrder = functions.firestore
   .document("orders/{orderId}")
   .onCreate(async (snap) => {
     const order = snap.data();
-    const total = order.subtotal + (order.deliveryFee || 0);
+
+    // Safely compute total, fallback to 0 if data is invalid
+    const subtotal = typeof order.subtotal === 'number' ? order.subtotal : 0;
+    const deliveryFee = typeof order.deliveryFee === 'number' ? order.deliveryFee : 0;
+    const total = subtotal + deliveryFee;
 
     const tokensDoc = await admin.firestore().doc("settings/adminTokens").get();
     if (!tokensDoc.exists) return;
@@ -17,7 +21,7 @@ exports.notifyNewOrder = functions.firestore
       const message = {
         notification: {
           title: "New Order Received!",
-          body: `Order #${order.orderCode} - PKR ${total}`,
+          body: `Order #${order.orderCode || 'N/A'} - PKR ${total.toLocaleString()}`,
         },
         tokens: tokens,
       };
