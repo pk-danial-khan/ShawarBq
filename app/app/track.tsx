@@ -14,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/firebase/config';
+import { httpsCallable } from 'firebase/functions';
+import { db, functions } from '@/firebase/config';
 import { useTheme } from '@/theme/theme';
 
 export default function TrackOrderScreen() {
@@ -47,22 +48,18 @@ export default function TrackOrderScreen() {
     setError('');
 
     try {
-      const q = query(
-        collection(db, 'orders'),
-        where('orderCode', '==', orderCode.trim().toUpperCase())
-      );
-
-      const snap = await getDocs(q);
-
-      if (snap.empty) {
+      const trackOrder = httpsCallable(functions, 'trackOrder');
+      const result = await trackOrder({ orderCode: orderCode.trim().toUpperCase() });
+      const data = result.data as { orderId: string };
+      
+      router.push(`/order/${data.orderId}`);
+    } catch (err: any) {
+      console.error('Failed to track order:', err);
+      if (err.code === 'functions/not-found') {
         setError('No order found with these details. Please check and try again.');
       } else {
-        const orderId = snap.docs[0].id;
-        router.push(`/order/${orderId}`);
+        setError('An error occurred while tracking. Please try again later.');
       }
-    } catch (err) {
-      console.error('Failed to track order:', err);
-      setError('An error occurred while tracking. Please try again later.');
     } finally {
       setLoading(false);
     }

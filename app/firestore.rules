@@ -26,21 +26,13 @@ service cloud.firestore {
     }
     
     match /orders/{orderId} {
-      // Order creation: validate required fields and enforce status = 'pending'
-      allow create: if request.resource.data.keys().hasAll(['orderCode', 'orderType', 'items', 'subtotal', 'status', 'createdAt'])
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.orderType in ['delivery', 'pickup']
-                    && request.resource.data.subtotal is number
-                    && request.resource.data.subtotal > 0
-                    && request.resource.data.items is list
-                    && request.resource.data.items.size() > 0;
+      // Order creation is now handled securely by Cloud Functions
+      allow create: if false;
       
-      // Orders can only be read by the person who placed them (matched by orderCode query) or admins
-      // Guest orders: readable if the requester knows the exact orderCode (query filtered)
-      // Authenticated orders: readable if userId matches
+      // Orders can only be read by the person who placed them (authenticated users) or admins.
+      // Guest tracking is now handled securely by Cloud Functions.
       allow read: if isAdmin()
-                  || (resource.data.userId != null && request.auth != null && resource.data.userId == request.auth.uid)
-                  || (resource.data.orderCode != null);
+                  || (resource.data.userId != null && request.auth != null && resource.data.userId == request.auth.uid);
       
       // Only admins can update or delete orders
       allow update, delete: if isAdmin();

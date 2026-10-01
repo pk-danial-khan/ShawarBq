@@ -19,13 +19,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Head from 'expo-router/head';
 import { Ionicons } from '@expo/vector-icons';
-import { doc, getDoc, collection, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import * as Notifications from 'expo-notifications';
 import { useTheme } from '@/theme/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useOrderType } from '@/context/OrderTypeContext';
-import { db } from '@/firebase/config';
+import { db, functions } from '@/firebase/config';
 import { BRAND } from '@/constants/brand';
 
 const ZONES = [
@@ -161,34 +162,28 @@ export default function CheckoutScreen() {
         // Silently ignore push token errors - note: remote push delivery only works in Expo Go on iOS currently
       }
 
-      // 2. Generate document ID and order code
-      const orderRef = doc(collection(db, 'orders'));
-      const orderCode = orderRef.id.slice(-6).toUpperCase();
-
-      // 3. Build order data
-      const orderData: any = {
-        userId: user ? user.uid : null,
+      // 2. Build order payload
+      const orderPayload = {
         orderType: orderType,
-        items: state.items.map(i => ({ name: i.name, qty: i.quantity, price: i.price })),
-        subtotal: subtotal,
-        deliveryFee: orderType === 'delivery' ? deliveryFee : 0,
+        items: state.items.map(i => ({ 
+          id: i.id, 
+          name: i.name, 
+          qty: i.quantity,
+          weight: i.weight || null 
+        })),
         phone: phone.trim(),
         notes: notes.trim(),
-        status: 'pending',
-        orderCode,
         pushToken,
-        createdAt: serverTimestamp(),
+        guestName: name.trim(),
+        address: orderType === 'delivery' ? finalAddress : undefined,
+        zone: orderType === 'delivery' ? zoneName : undefined,
+        deliveryFee: orderType === 'delivery' ? deliveryFee : 0,
       };
 
-      orderData.guestName = name.trim();
-      orderData.guestPhone = phone.trim();
-
-      if (orderType === 'delivery') {
-        orderData.address = finalAddress;
-        orderData.zone = zoneName;
-      }
-
-      await setDoc(orderRef, orderData);
+      // 3. Call the secure Cloud Function
+      const createOrder = httpsCallable(functions, 'createOrder');
+      const result = await createOrder(orderPayload);
+      const { orderCode } = result.data as { orderCode: string };
       
       dispatch({ type: 'CLEAR' });
       router.replace({ pathname: '/order-confirmation', params: { orderCode, isGuest: user ? 'false' : 'true' } } as any);
