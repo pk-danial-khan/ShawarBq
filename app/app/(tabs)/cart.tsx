@@ -19,6 +19,8 @@ import { useAuth } from '@/context/AuthContext';
 import { CATEGORY_IMAGES, MenuCategory } from '@/constants/menu';
 import OrderTypePill from '@/components/OrderTypePill';
 
+const MIN_ORDER = 1000;
+
 interface CartRowProps {
   item: CartItem;
 }
@@ -109,8 +111,11 @@ export default function CartScreen() {
   const { user } = useAuth();
 
   const handleCheckout = () => {
+    if (subtotal < MIN_ORDER) return;
     router.push('/checkout' as any);
   };
+
+  const belowMinimum = subtotal < MIN_ORDER;
 
   const handleClear = () => {
     if (Platform.OS === 'web') {
@@ -205,12 +210,23 @@ export default function CartScreen() {
           </Text>
         </View>
 
+        {/* Minimum order warning */}
+        {belowMinimum && (
+          <View style={styles.minOrderRow}>
+            <Ionicons name="information-circle-outline" size={15} color={c.red} />
+            <Text style={[styles.minOrderText, { color: c.red }]}>
+              Minimum order amount is PKR {MIN_ORDER.toLocaleString()}
+            </Text>
+          </View>
+        )}
+
         {/* Checkout button */}
         <Pressable
           onPress={handleCheckout}
+          disabled={belowMinimum}
           style={({ pressed }) => [
             styles.checkoutBtn,
-            { backgroundColor: c.red, opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: belowMinimum ? c.textMuted : c.red, opacity: pressed && !belowMinimum ? 0.8 : 1 },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Proceed to checkout"
@@ -387,5 +403,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     fontSize: 16,
     letterSpacing: 2,
+  },
+  minOrderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  minOrderText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 13,
   },
 });

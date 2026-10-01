@@ -101,6 +101,11 @@ export default function CheckoutScreen() {
       return;
     }
 
+    if (subtotal < 1000) {
+      Alert.alert('Minimum Order', 'A minimum order amount of PKR 1,000 is required.');
+      return;
+    }
+
     const newErrors: { name?: string; phone?: string; address?: string } = {};
     let hasError = false;
 
