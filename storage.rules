@@ -11,7 +11,7 @@ service firebase.storage {
       // Hardcode admin UID(s) here since Storage rules cannot read Firestore
       // To find your admin UID: Firebase Console > Authentication > Users
       return request.auth != null && request.auth.uid in [
-        "knZ8rwJIodRdxBcVAK5ofgMXSvN2"
+        "knZ8rwJIodRdxBcVAK5ofgMXSvN2", "vzvRx4ZaI3gLEOzo2xPPJcjxNv83"
       ];
     }
 

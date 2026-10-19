@@ -60,22 +60,44 @@ export default function Orders() {
   const [isCancelling, setIsCancelling] = useState(false);
 
   useEffect(() => {
-    const unsubStore = onSnapshot(doc(db, 'settings', 'store'), (snap) => {
-      if (snap.exists()) {
-        setAcceptingOrders(snap.data().acceptingOrders ?? true);
-      }
-    });
+    let unsubStore: (() => void) | undefined;
+    let unsubOrders: (() => void) | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
 
-    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-    const unsubOrders = onSnapshot(q, (snap) => {
-      const fetched: Order[] = [];
-      snap.forEach(d => fetched.push({ id: d.id, ...d.data() } as Order));
-      setOrders(fetched);
-    });
+    // Listener errors (permission-denied, expired token, network) terminate an
+    // onSnapshot silently, so re-subscribe after a short delay.
+    const subscribe = () => {
+      if (disposed) return;
+      const retry = (label: string) => (err: unknown) => {
+        console.error(`${label} listener failed, retrying`, err);
+        unsubStore?.();
+        unsubOrders?.();
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(subscribe, 5000);
+      };
+
+      unsubStore = onSnapshot(doc(db, 'settings', 'store'), (snap) => {
+        if (snap.exists()) {
+          setAcceptingOrders(snap.data().acceptingOrders ?? true);
+        }
+      }, retry('settings'));
+
+      const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+      unsubOrders = onSnapshot(q, (snap) => {
+        const fetched: Order[] = [];
+        snap.forEach(d => fetched.push({ id: d.id, ...d.data() } as Order));
+        setOrders(fetched);
+      }, retry('orders'));
+    };
+
+    subscribe();
 
     return () => {
-      unsubStore();
-      unsubOrders();
+      disposed = true;
+      clearTimeout(retryTimer);
+      unsubStore?.();
+      unsubOrders?.();
     };
   }, []);
 

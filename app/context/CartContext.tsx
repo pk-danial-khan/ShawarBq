@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export interface CartItem {
   id: string;           // unique key: category + name
   dbId: string;         // actual Firestore document ID
+  weight?: '1KG' | 'HALF_KG'; // set for weight-priced items
   name: string;
   category: string;
   price: number;        // unit price (for weight-priced items: caller picks kg or half-kg)

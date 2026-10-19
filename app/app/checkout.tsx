@@ -169,7 +169,8 @@ export default function CheckoutScreen() {
           id: i.dbId || i.id, // Fallback to i.id for backward compatibility with old carts
           name: i.name, 
           qty: i.quantity,
-          weight: i.weight || null 
+          // carts saved before `weight` existed encode it in the cart id suffix
+          weight: i.weight || (i.id.endsWith('__HALF_KG') ? 'HALF_KG' : i.id.endsWith('__1KG') ? '1KG' : null),
         })),
         phone: phone.trim(),
         notes: notes.trim(),
@@ -189,7 +190,12 @@ export default function CheckoutScreen() {
       router.replace({ pathname: '/order-confirmation', params: { orderCode, isGuest: user ? 'false' : 'true' } } as any);
     } catch (error) {
       console.error('Order placement failed:', error);
-      Alert.alert('Order Failed', 'Failed to place order. Please try again.');
+      const code = (error as any)?.code as string | undefined;
+      const known = ['functions/not-found', 'functions/invalid-argument', 'functions/failed-precondition'];
+      const msg = code && known.includes(code) && (error as any)?.message
+        ? (error as any).message
+        : 'Failed to place order. Please check your connection and try again.';
+      Alert.alert('Order Failed', msg);
     } finally {
       setPlacingOrder(false);
     }

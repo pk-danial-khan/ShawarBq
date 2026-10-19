@@ -19,19 +19,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
-        try {
-          const docRef = doc(db, 'users', currentUser.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists() && docSnap.data().isAdmin === true) {
-            setUser(currentUser);
-            setIsAdmin(true);
-          } else {
-            await signOut(auth);
-            setUser(null);
-            setIsAdmin(false);
+        // Retry transient failures (offline, token refresh) so a network blip
+        // doesn't log the admin out; only a definitive "not admin" signs out.
+        let isAdminUser: boolean | null = null;
+        for (let attempt = 0; attempt < 3 && isAdminUser === null; attempt++) {
+          try {
+            const docSnap = await getDoc(doc(db, 'users', currentUser.uid));
+            isAdminUser = docSnap.exists() && docSnap.data().isAdmin === true;
+          } catch (error) {
+            console.error('Error fetching user role:', error);
+            if ((error as { code?: string }).code === 'permission-denied') {
+              isAdminUser = false;
+            } else {
+              await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+            }
           }
-        } catch (error) {
-          console.error('Error fetching user role:', error);
+        }
+        if (isAdminUser) {
+          setUser(currentUser);
+          setIsAdmin(true);
+        } else {
           await signOut(auth);
           setUser(null);
           setIsAdmin(false);

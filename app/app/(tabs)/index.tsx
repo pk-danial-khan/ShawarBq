@@ -66,6 +66,7 @@ const PopularCard = React.memo(function PopularCard({ item }: PopularCardProps) 
       payload: {
         id: isWeight ? `${item.id}__${selectedWeight}` : item.id,
         dbId: item.id,
+        weight: isWeight ? selectedWeight : undefined,
         name: isWeight ? `${item.name} (${selectedWeight === '1KG' ? '1KG' : '½KG'})` : item.name,
         category: item.category,
         price: unitPrice,
